@@ -9,8 +9,9 @@
 import Phaser from 'phaser';
 import { W, H } from '../config/GameConfig.js';
 import GameSession from '../core/GameSession.js';
+import Audio from '../core/AudioManager.js';
 import {
-  makeButtonTexture, BUTTON_STYLE,
+  makeButtonTexture, makeSpeakerTexture, BUTTON_STYLE,
 } from '../art/UiPanels.js';
 
 const FONT = 'system-ui, sans-serif';
@@ -29,9 +30,31 @@ export default class MenuScene extends Phaser.Scene {
   create() {
     makeButtonTexture(this, 'btn_primary', BTN_W, BTN_H, BUTTON_STYLE.primary);
     makeButtonTexture(this, 'btn_secondary', BTN_W, BTN_H, BUTTON_STYLE.secondary);
+    makeSpeakerTexture(this, 'speaker_on', true);
+    makeSpeakerTexture(this, 'speaker_off', false);
+
+    Audio.attach(this);
+    Audio.playMusic('music_menu');
 
     if (this.showResult) this._result();
     else this._title();
+
+    this._muteButton();
+  }
+
+  /* Lives on the menu rather than the HUD because the top bar is already
+     620 of 720px wide, and because between runs is when a player actually
+     reaches for it. */
+  _muteButton() {
+    const btn = this.add.image(W - 62, 62, Audio.muted ? 'speaker_off' : 'speaker_on')
+      .setInteractive({ useHandCursor: true })
+      .setDepth(50);
+
+    btn.on('pointerdown', () => {
+      const muted = Audio.toggleMute();
+      btn.setTexture(muted ? 'speaker_off' : 'speaker_on');
+      if (!muted) Audio.play('sfx_click');
+    });
   }
 
   /* Cover-scaled and anchored to the TOP. Both artworks are 853x1844
@@ -132,6 +155,7 @@ export default class MenuScene extends Phaser.Scene {
     btn.on('pointerdown', () => {
       /* Nudged down rather than scaled, so it reads as the raised key
          being pressed into its own shadow. */
+      Audio.play('sfx_click');
       this.tweens.add({
         targets: [btn, text],
         y: '+=5',

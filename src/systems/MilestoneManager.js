@@ -16,6 +16,7 @@
 import { H, SCORING } from '../config/GameConfig.js';
 import TimeScale from '../core/TimeScale.js';
 import GameSession from '../core/GameSession.js';
+import Audio from '../core/AudioManager.js';
 import LevelBanner from '../entities/LevelBanner.js';
 import { SLOWMO, isSponsoredLevel } from '../config/SponsorConfig.js';
 
@@ -59,6 +60,11 @@ export default class MilestoneManager {
       sponsored,
     });
 
+    /* The stinger plays from _slowMo(), not here - spawn() fires the
+       instant the level changes, while the banner is still below the
+       fold and the world is at full speed and full music volume. Firing
+       the sound here meant it had usually already finished by the time
+       the world actually went quiet enough to hear it. */
     banner.spawn(H + SPAWN_BELOW);
     this.banners.push(banner);
 
@@ -80,6 +86,18 @@ export default class MilestoneManager {
 
   _slowMo() {
     TimeScale.rampTo(SLOWMO.scale, SLOWMO.rampInSec);
+
+    /* Stinger and music duck fire together, exactly when the slow-mo
+       starts - not when the level ticks over. The duck is what actually
+       makes the stinger legible: at full music volume it was getting
+       buried, since sfx_milestone has no room to sit above a full mix. */
+    Audio.play('sfx_milestone');
+    Audio.duckMusic(
+      this.scene,
+      SLOWMO.rampInSec * 1000,
+      SLOWMO.holdMs,
+      SLOWMO.rampOutSec * 1000,
+    );
 
     /* Timed on the real clock: the window should last the same wall-clock
        duration regardless of how slow the world currently is. */

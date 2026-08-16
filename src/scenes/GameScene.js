@@ -15,6 +15,7 @@ import Phaser from 'phaser';
 import { RUNNER, PICKUP } from '../config/GameConfig.js';
 import TimeScale from '../core/TimeScale.js';
 import GameSession from '../core/GameSession.js';
+import Audio from '../core/AudioManager.js';
 import Runner from '../entities/Runner.js';
 import AlleyScroller from '../systems/AlleyScroller.js';
 import ObstacleSpawner from '../systems/ObstacleSpawner.js';
@@ -30,6 +31,8 @@ export default class GameScene extends Phaser.Scene {
   create() {
     TimeScale.reset();
     GameSession.reset();
+    Audio.attach(this);
+    Audio.playMusic('music_game');
 
     this.alley = new AlleyScroller(this);
     this.runner = new Runner(this);
@@ -91,6 +94,7 @@ export default class GameScene extends Phaser.Scene {
       if (this.runner.shielded) {
         this.runner.shielded = false;
         o.despawn();
+        Audio.play('sfx_shield_break');
         this.cameras.main.flash(180, 90, 200, 255);
         continue;
       }
@@ -120,6 +124,7 @@ export default class GameScene extends Phaser.Scene {
 
   onCoin(x, y) {
     GameSession.addCoin();
+    Audio.play('sfx_coin');
     this._coinBurst(x, y);
   }
 
@@ -137,9 +142,11 @@ export default class GameScene extends Phaser.Scene {
 
   onShield() {
     this.runner.shielded = true;
+    Audio.play('sfx_powerup');
   }
 
   onMagnet() {
     this.magnetUntil = this.time.now + PICKUP.magnetDurationMs;
+    Audio.play('sfx_powerup');
   }
 }

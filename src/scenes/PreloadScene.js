@@ -20,6 +20,14 @@ import { OBSTACLE_KINDS } from '../entities/Obstacle.js';
 const CELL = { frameWidth: 96, frameHeight: 64 };
 const COIN_CELL = { frameWidth: 25, frameHeight: 25 };
 
+/* Per-key audio file extension override. Add an entry here for any sound
+   supplied as .ogg/.wav/etc rather than .mp3. */
+const AUDIO_EXT = {
+  music_menu: 'ogg',
+  music_game: 'ogg',
+  sfx_jump: 'wav',
+};
+
 /* Coin animations. `spin` loops on the pickup itself; `collect` is a
    one-shot burst played where it was picked up. */
 const COIN_ANIMS = {
@@ -64,6 +72,24 @@ export default class PreloadScene extends Phaser.Scene {
     for (const k of ['banner_level', 'banner_sponsor']) {
       this.load.image(`ui_${k}`, `assets/ui/${k}.png`);
     }
+    /* Audio is optional by design - AudioManager checks the cache before
+       every play, so missing files make the game silent rather than
+       broken. The loader still logs 404s for anything absent; that is
+       expected until the sound assets land.
+
+       Default extension is .mp3 (universal browser support); AUDIO_EXT
+       overrides per-key for files supplied in a different container -
+       Phaser picks ONE url from a format list based on codec support,
+       not on which file actually exists on disk, so listing both
+       extensions for a key that only has one of them would fail rather
+       than fall back. */
+    for (const k of ['music_menu', 'music_game', 'sfx_jump', 'sfx_land',
+      'sfx_coin', 'sfx_powerup', 'sfx_shield_break', 'sfx_death',
+      'sfx_milestone', 'sfx_click']) {
+      const ext = AUDIO_EXT[k] || 'mp3';
+      this.load.audio(k, `assets/audio/${k}.${ext}`);
+    }
+
     /* Pickups live in their own folder because they are IN-WORLD art
        rather than UI, and match the game's pixel style. */
     this.load.spritesheet('coin_spin', 'assets/pickups/gold_spin.png', COIN_CELL);

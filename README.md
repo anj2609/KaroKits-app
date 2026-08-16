@@ -240,7 +240,13 @@ game-over screens, best score persisted to `localStorage` (guarded — it throws
 Safari private mode and in sandboxed ad iframes, exactly where a playable ad
 runs).
 
-**Not built yet:** audio of any kind, pause, settings, anything that spends the
+**Audio:** the system is built and every event is wired — music per screen,
+nine effects, a mute toggle persisted to `localStorage`, and effects pitched by
+the shared TimeScale so they sag during the sponsored slow-mo. **No sound files
+have been added yet**, so the game is currently silent; it starts using them the
+moment they land in `public/assets/audio/`. See ASSETS.md for the filename list.
+
+**Not built yet:** pause, settings, anything that spends the
 coins, a real ad SDK, and the Capacitor wrap. Flying obstacles and combat are
 deliberately out of scope for v1.
 

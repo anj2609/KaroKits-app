@@ -15,6 +15,7 @@
 
 import Phaser from 'phaser';
 import { RUNNER, WALL } from '../config/GameConfig.js';
+import Audio from '../core/AudioManager.js';
 
 export const SIDE = { LEFT: -1, RIGHT: 1 };
 export const STATE = { CLINGING: 'clinging', LAUNCHED: 'launched', DEAD: 'dead' };
@@ -94,6 +95,7 @@ export default class Runner {
        already at - a tap steers, it never costs momentum. */
 
     this._face();
+    Audio.play('sfx_jump');
     /* Push-off animation, then settle into the falling loop for the rest
        of the arc rather than freezing on the last push-off frame. */
     this._play('wall_jump', 'fall');
@@ -119,6 +121,7 @@ export default class Runner {
       this.x = target;
       this.vx = 0;
       this.state = STATE.CLINGING;
+      Audio.play('sfx_land');
       this._play('wall_stick', 'wall_slide');
     }
 
@@ -129,6 +132,7 @@ export default class Runner {
   kill() {
     this.state = STATE.DEAD;
     this.vx = 0;
+    Audio.play('sfx_death');
     this._play('death');
   }
 

@@ -167,6 +167,47 @@ own because the artwork paints one.
 > piece it provided has been replaced by generated art or your own artwork, and
 > its files have been removed from the project.
 
+## Audio
+
+`public/assets/audio/` — every hook is in place; the game runs silently for
+anything missing and starts using a file the moment it lands. Filenames must
+match exactly.
+
+### Music — in place
+
+| File | Format | Plays on |
+|---|---|---|
+| `music_menu.ogg` | .ogg | title and game-over screens |
+| `music_game.ogg` | .ogg | during a run |
+
+Both loop, at 35% volume. The loader defaults to `.mp3` per key; these two are
+overridden to `.ogg` in `AUDIO_EXT` in
+[`PreloadScene.js`](src/scenes/PreloadScene.js) — override any other key there
+if it's supplied in a non-mp3 container.
+
+**Licence:** CC0, no attribution required, commercial use permitted.
+
+### Effects — in place, from Pixabay
+
+| File | Format | Fires on | Volume |
+|---|---|---|---|
+| `sfx_jump.wav` | .wav | every wall switch | 0.32 |
+| `sfx_land.mp3` | .mp3 | landing on the far wall | 0.28 |
+| `sfx_coin.mp3` | .mp3 | coin collected | 0.45 |
+| `sfx_powerup.mp3` | .mp3 | Shield or Magnet collected | 0.60 |
+| `sfx_shield_break.mp3` | .mp3 | Shield absorbs a hit | 0.70 |
+| `sfx_death.mp3` | .mp3 | run ends | 0.70 |
+| `sfx_milestone.mp3` | .mp3 | sponsored milestone | 0.60 |
+| `sfx_click.mp3` | .mp3 | menu button | 0.50 |
+
+> Regular (non-sponsored) level-ups are intentionally silent — there is no
+> `sfx_level`. Only the sponsored milestone gets a stinger.
+
+**Licence:** free to use — [Pixabay](https://pixabay.com/sound-effects/), no
+attribution required, commercial use permitted.
+
+Volumes are in `SFX` at the top of [`AudioManager.js`](src/core/AudioManager.js).
+
 ## Licence summary
 
 | Source | Commercial | Attribution | Status |
@@ -175,4 +216,6 @@ own because the artwork paints one.
 | CraftPix city | ✅ | not required | clear |
 | Shiezy coin pack | ❓ | ❓ | check pack terms |
 | Obstacles, power-ups, banners, screens, wall | ✅ | — | ours |
+| Pixabay sound effects | ✅ | not required | clear |
+| Music (`music_menu`, `music_game`), CC0 | ✅ | not required | clear |
 | Coca-Cola branding | ❌ | — | **must be replaced** |
