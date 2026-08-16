@@ -1,0 +1,178 @@
+# Assets
+
+Everything the game actually loads, where it came from, and what the licence
+allows. Nothing aspirational — if it's listed here, it's on screen.
+
+---
+
+## Character
+
+`public/assets/character/` — **MonoPixelArt, 2D Free Animated Character Pack**
+(<https://monopixelart.itch.io/character-pack>), the `Character-No-Weapon` set.
+
+One strip per animation, cells of **96 × 64**. Drawn at **2.6×**, so the runner
+is about 52 × 146 px on screen.
+
+| File | Source strip | Size | Frames | Used for |
+|---|---|---|---|---|
+| `wall_slide.png` | `wall-slide-loop` | 384 × 64 | 4 | default descent, clinging to a wall |
+| `wall_stick.png` | `wall-stick` | 576 × 64 | 6 | landing on the far wall |
+| `wall_jump.png` | `wall-jump-off` | 480 × 64 | 5 | the push-off |
+| `fall.png` | `fall` | 384 × 64 | 4 | mid-arc, crossing the alley |
+| `death.png` | `Die` | 1728 × 64 | 18 | run over |
+
+**Licence:** free (name-your-own-price). Commercial use allowed, no attribution
+required, redistribution of the assets themselves not allowed.
+
+> The character sits **off-centre** in its frame — occupying x[37..56] with 39 px
+> of padding on the wall side. `RUNNER.artCenterX` / `artEdgeX` in
+> [`GameConfig.js`](src/config/GameConfig.js) correct for it. **Re-measure those
+> two numbers if the art is ever swapped**, or the runner will float off the wall.
+
+---
+
+## City backdrop
+
+`public/assets/background/city/` — **CraftPix, Free Scrolling City Backgrounds
+Pixel Art** (<https://craftpix.net/freebies/free-scrolling-city-backgrounds-pixel-art/>).
+
+All **576 × 324**. Scaled to fill screen height (~4×), which makes them far wider
+than the alley — that surplus is the parallax headroom.
+
+| File | Role | Horizontal parallax |
+|---|---|---|
+| `layer1.png` | sky gradient | 0 px (no features to move) |
+| `layer2.png` | farthest buildings | 6 px |
+| `layer3.png` | mid | 13 px |
+| `layer4.png` | near | 22 px |
+| `layer5.png` | nearest silhouette | 34 px |
+
+**Licence:** royalty-free, unlimited projects, commercial use permitted. Cannot be
+resold or redistributed as assets.
+
+> These do **not** scroll vertically. They're a single static vista; the only
+> motion is a slight horizontal slide as the runner switches walls.
+
+---
+
+## Obstacles
+
+`public/assets/obstacles/` — **drawn in-house.** All **181 × 192**, displayed at
+**130 × 138** (95% of the runner's height).
+
+| File | What it is |
+|---|---|
+| `obs_ac.png` | window AC unit |
+| `obs_pipe.png` | pipe elbow |
+| `obs_dish.png` | satellite dish |
+| `obs_fan.png` | extractor fan |
+
+**Licence:** ours.
+
+> Drawn mounted on the **left** wall; the game mirrors them for the right. Any
+> future obstacle must keep the **0.943 aspect ratio** or it distorts. Add a new
+> one by dropping a PNG here and adding its key to `OBSTACLE_KINDS` in
+> [`Obstacle.js`](src/entities/Obstacle.js).
+
+---
+
+## Level banners
+
+`public/assets/ui/` — **drawn in-house.** Span the full 528 px alley width.
+
+| File | Size | On screen | Text |
+|---|---|---|---|
+| `banner_level.png` | 1056 × 264 | 528 × 132 | game draws "LEVEL N" in dark brown at `titleY: 12` |
+| `banner_sponsor.png` | 1056 × 420 | 528 × 210 | **baked into the art** — game draws nothing |
+
+**Licence:** artwork is ours. ⚠️ The sponsored banner currently carries
+**Coca-Cola** branding, which is a third-party trademark — fine for a prototype,
+but must be replaced with the real sponsor's approved creative before any public
+release.
+
+> A sponsor swap now means shipping two PNGs - this banner and the power-up
+> icon. There is no text-based swap any more; nothing renders sponsor copy.
+
+---
+
+## Generated in code — no files
+
+**Licence:** ours, no third-party rights.
+
+| Source | Texture | Size | Why generated |
+|---|---|---|---|
+| [`art/WallTexture.js`](src/art/WallTexture.js) | `alley_wall` | 96 × 256 | must tile seamlessly forever, however far the player falls |
+| [`art/HudBar.js`](src/art/HudBar.js) | `hud_panel` | 620 × 96 | drawn at exactly its display size, so there is no resampling |
+| [`art/HudBar.js`](src/art/HudBar.js) | `hud_chip` | 78 × 78 | badge behind the active power-up icon |
+| [`art/UiPanels.js`](src/art/UiPanels.js) | `btn_primary`, `btn_secondary` | 380 × 112 | menu buttons, palette taken from the title artwork |
+
+---
+
+## Pickups
+
+`public/assets/pickups/`
+
+### Coin — Shiezy, Animated Pixel Art Coin Pack
+
+<https://shiezy.itch.io/animated-pixel-art-coin-pack>
+
+| File | Size | Frames | Used for |
+|---|---|---|---|
+| `gold_spin.png` | 175 × 25 | 7 of 25 × 25 | the coin itself, looping at 12 fps |
+| `gold_collect.png` | 150 × 25 | 6 of 25 × 25 | one-shot burst where a coin is picked up, 18 fps |
+
+Coin displays at 60 × 60; the collect burst at 72 × 72. Frame 0 of `gold_spin`
+also serves as the static coin icon in the HUD and on the result screen.
+
+**Licence:** free pack from itch.io — confirm the pack's stated terms before
+commercial release.
+
+### Power-ups — drawn in-house
+
+Both **32 × 32**, displayed at **88 × 88**.
+
+| File | Used for |
+|---|---|
+| `energy.png` | Shield — absorbs one wall hit. Always drawn as the sponsor's product; there is no generic shield art |
+| `magnet.png` | Magnet — pulls coins for 6s |
+
+**Licence:** ours.
+
+> `SPONSOR.brandedIcon` in [`SponsorConfig.js`](src/config/SponsorConfig.js) can
+> repoint the shield at a different product PNG for a different sponsor. The HUD
+> badge reads the pickup class directly, so it follows any such swap.
+
+> On-screen sizes are per-type statics in [`Pickup.js`](src/entities/Pickup.js).
+> Pickups spin from a random start frame so recycled ones don't animate in
+> lockstep.
+
+---
+
+## Menus and screens
+
+`public/assets/background/` — **drawn in-house.** Both 853 × 1844 (~19.5:9),
+cover-scaled and top-anchored so the logo is never cropped.
+
+| File | Used for |
+|---|---|
+| `image.png` | title screen — carries the ALLEY PARKOUR logo |
+| `gameover.png` | game-over screen — carries the GAME OVER headline and an empty panel the score is placed into |
+
+Buttons are generated (see above); the game-over screen draws no panel of its
+own because the artwork paints one.
+
+**Licence:** ours.
+
+> The GUI Pro kit that supplied the original UI is no longer used anywhere. Every
+> piece it provided has been replaced by generated art or your own artwork, and
+> its files have been removed from the project.
+
+## Licence summary
+
+| Source | Commercial | Attribution | Status |
+|---|---|---|---|
+| MonoPixelArt character | ✅ | not required | clear |
+| CraftPix city | ✅ | not required | clear |
+| Shiezy coin pack | ❓ | ❓ | check pack terms |
+| Obstacles, power-ups, banners, screens, wall | ✅ | — | ours |
+| Coca-Cola branding | ❌ | — | **must be replaced** |

@@ -1,0 +1,96 @@
+/* =====================================================================
+   Level banners + the sponsored slow-mo moment.
+
+   Banners are rigged across the alley as world objects and scroll up
+   past the runner. Every Nth level is sponsored: a bigger banner, and
+   the ONE shared TimeScale eases down to ~35% so it is actually read,
+   then ramps back. Never a hard pause - the brief is specific that this
+   should feel like a breather, not an interruption.
+
+   The slow-mo is triggered by the BANNER COMING INTO VIEW, not by the
+   level counter ticking over. Those are different moments: the level
+   changes while the banner is still below the fold, and slowing the
+   world down before the player can see why would just feel like lag.
+   ===================================================================== */
+
+import { H, SCORING } from '../config/GameConfig.js';
+import TimeScale from '../core/TimeScale.js';
+import GameSession from '../core/GameSession.js';
+import LevelBanner from '../entities/LevelBanner.js';
+import { SLOWMO, isSponsoredLevel } from '../config/SponsorConfig.js';
+
+/* Spawn just below the fold so the banner arrives promptly after the
+   level ticks over rather than trailing it by a visible beat. */
+const SPAWN_BELOW = 140;
+
+/* Depth of alley kept free of obstacles around a banner - enough for the
+   banner plus breathing room on either side.
+
+   These MUST stay well under one level's depth. A clearance approaching
+   a full level would be re-applied before the previous one drained, and
+   obstacles would thin out to nothing. The check below fails loudly in
+   development rather than leaving that to be discovered in play. */
+const LEVEL_DEPTH = SCORING.pxPerPoint * SCORING.pointsPerLevel;
+const CLEAR_REGULAR = 550;
+const CLEAR_SPONSORED = 950;
+
+if (CLEAR_SPONSORED > LEVEL_DEPTH * 0.5) {
+  console.warn(
+    `[MilestoneManager] banner clearance ${CLEAR_SPONSORED}px is large `
+    + `relative to a ${LEVEL_DEPTH}px level - obstacles will thin out.`,
+  );
+}
+
+export default class MilestoneManager {
+  constructor(scene) {
+    this.scene = scene;
+    this.banners = [];
+
+    this._onLevel = (level) => this.spawn(level);
+    GameSession.on('level', this._onLevel);
+  }
+
+  spawn(level) {
+    if (level <= 0) return;
+
+    const sponsored = isSponsoredLevel(level);
+    const banner = new LevelBanner(this.scene, {
+      title: `LEVEL ${level}`,
+      sponsored,
+    });
+
+    banner.spawn(H + SPAWN_BELOW);
+    this.banners.push(banner);
+
+    /* Keep obstacles off the banner. Two reasons: a hazard half-hidden
+       behind a banner is unfair, and the sponsored beat is supposed to
+       read as a breather in the difficulty curve. */
+    this.scene.obstacles.clearGap(sponsored ? CLEAR_SPONSORED : CLEAR_REGULAR);
+  }
+
+  update(step) {
+    for (let i = this.banners.length - 1; i >= 0; i--) {
+      const banner = this.banners[i];
+      const justSeen = banner.update(step, H);
+
+      if (justSeen && banner.sponsored) this._slowMo();
+      if (banner.dead) this.banners.splice(i, 1);
+    }
+  }
+
+  _slowMo() {
+    TimeScale.rampTo(SLOWMO.scale, SLOWMO.rampInSec);
+
+    /* Timed on the real clock: the window should last the same wall-clock
+       duration regardless of how slow the world currently is. */
+    this.scene.time.delayedCall(SLOWMO.holdMs, () => {
+      TimeScale.rampTo(1, SLOWMO.rampOutSec);
+    });
+  }
+
+  destroy() {
+    GameSession.off('level', this._onLevel);
+    this.banners.forEach((b) => b.destroy());
+    this.banners = [];
+  }
+}

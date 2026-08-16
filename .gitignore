@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.assetstage/
+*.local
+.DS_Store
