@@ -89,6 +89,71 @@ export const RUNNER = {
      tap steers without costing descent momentum. */
   jumpSpeedX: 900,        // px/s horizontal launch toward the other wall
 
+  /* Per-animation display scale, keyed by texture. The character is being
+     migrated one animation at a time from tiny 96x64 pixel-art frames to
+     much higher-resolution non-pixel art, and the two need very different
+     scale factors to land on the SAME on-screen size (~52x158).
+
+     Do not "fix" this by shrinking new art down to 96x64 before loading -
+     that was tried and is exactly what caused the new character to look
+     blurred and pixelated at once: a 61px-tall texture stretched to 2.6x
+     has nowhere near enough source detail, and upscaling a tiny source
+     never looks clean no matter the filter mode. A large source scaled
+     DOWN a little, instead, is what actually looks crisp - so each new
+     animation should be loaded near its native resolution and given its
+     own (smaller) entry here rather than being pre-shrunk.
+
+     Falls back to `scale` for any key not listed, i.e. every animation
+     still on the original pixel-art pack. */
+  animScale: {
+    /* Pushed well above the value that reproduces `wallReach` exactly
+       (~0.72 for this asset) because the new character is meant to read
+       as noticeably bigger, and `wallReach` is tuned to the OLD pack's
+       narrower silhouette - it stays fixed here rather than being
+       recalculated per texture. The tradeoff: at this scale the new
+       character's back sits a handful of px off the wall face instead of
+       flush, since it is being scaled up around an anchor sized for a
+       thinner character. Revisit once every animation is replaced and
+       the anchor itself can be re-derived for the new design instead of
+       inherited from the old one. */
+    wall_slide: 0.93,
+
+    /* Same cell geometry and scale as wall_slide (reused exactly, not
+       just similar) - this animation never touches a wall, so there is
+       no anchor/wallReach concern here at all, only keeping the
+       character's size consistent through the jump -> fall -> land
+       sequence the player sees as one continuous motion. */
+    fall: 0.93,
+
+    /* Lower than wall_slide/fall on purpose - at 0.93 (the value that
+       exactly reproduces wallReach for this frame cell) the rotating
+       turn-to-camera poses read as visually bulkier than the profile
+       frames either side of them, so the whole 5-frame animation is
+       scaled down together instead. That means frame 1 (still at the
+       wall) no longer lands exactly on the wallReach anchor - a small,
+       deliberate tradeoff, and much less noticeable here than it would
+       be on a held pose like wall_slide, since this one only plays for a
+       fraction of a second mid-leap. */
+    wall_jump: 0.72,
+
+    /* This one has the widest size range of any animation - the frame
+       cell (480x310) was sized around the tallest, widest pose (standing,
+       mid kick), and by the last few frames the character is lying flat,
+       barely a fifth that height. None of it is resized (same reasoning
+       as wall_stick/wall_jump: resizing a collapse sequence to a common
+       height would grotesquely distort the flat poses), so the visual
+       "shrinking" as the character falls is entirely the pose changing,
+       not the art being scaled down.
+
+       Scale is picked first (to size the standing pose sensibly against
+       the rest of the character), and the cell geometry is THEN solved
+       around it - unlike wall_jump, this reproduces wallReach exactly
+       (26px) for frame 1, where the collision that triggers this actually
+       happens (death only fires while CLINGING). No anchor compromise
+       needed here. */
+    death: 0.5,
+  },
+
   /* --- derived: how long a wall-to-wall switch actually takes ---
 
      The spawner needs these. Two obstacles on OPPOSITE walls are only

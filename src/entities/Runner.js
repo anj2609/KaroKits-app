@@ -26,7 +26,7 @@ export default class Runner {
     /* Each animation is its own texture (the pack ships one strip per
        state), so the initial texture is just the first state we show. */
     this.sprite = scene.add.sprite(0, RUNNER.anchorY, 'wall_slide');
-    this.sprite.setScale(RUNNER.scale);
+    this.sprite.setScale(this._scaleFor('wall_slide'));
     this.sprite.setDepth(50);
 
     /* The art is not centred in its frame, so two offsets are derived
@@ -122,7 +122,7 @@ export default class Runner {
       this.vx = 0;
       this.state = STATE.CLINGING;
       Audio.play('sfx_land');
-      this._play('wall_stick', 'wall_slide');
+      this._play('wall_slide');
     }
 
     this._syncSprite();
@@ -158,16 +158,28 @@ export default class Runner {
       The chain is guarded on state because a one-shot can finish after
       the runner has already moved on - land while wall_jump is still
       playing, say - and blindly starting `then` would stomp the
-      animation the new state just started. */
+      animation the new state just started.
+
+      Scale is reapplied on every switch, not just once, because
+      different animations can be authored at very different native
+      resolutions during the art migration - see RUNNER.animScale. */
   _play(key, then) {
     if (!this.scene.anims.exists(key)) return;
 
     this.sprite.play(key, true);
+    this.sprite.setScale(this._scaleFor(key));
     if (!then || !this.scene.anims.exists(then)) return;
 
     const wantedState = this.state;
     this.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      if (this.state === wantedState) this.sprite.play(then, true);
+      if (this.state === wantedState) {
+        this.sprite.play(then, true);
+        this.sprite.setScale(this._scaleFor(then));
+      }
     });
+  }
+
+  _scaleFor(key) {
+    return RUNNER.animScale[key] ?? RUNNER.scale;
   }
 }

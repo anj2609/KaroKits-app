@@ -20,6 +20,17 @@ import { OBSTACLE_KINDS } from '../entities/Obstacle.js';
 const CELL = { frameWidth: 96, frameHeight: 64 };
 const COIN_CELL = { frameWidth: 25, frameHeight: 25 };
 
+/* Per-key frame-cell override for character animations authored at a
+   different native resolution than the pixel-art pack's 96x64 - see
+   RUNNER.animScale in GameConfig.js for why this pairs with a scale
+   entry there. Add a matching pair here as each animation is replaced. */
+const CHAR_CELL_OVERRIDE = {
+  wall_slide: { frameWidth: 110, frameHeight: 224 },
+  fall: { frameWidth: 110, frameHeight: 224 },
+  wall_jump: { frameWidth: 300, frameHeight: 290 },
+  death: { frameWidth: 480, frameHeight: 310 },
+};
+
 /* Per-key audio file extension override. Add an entry here for any sound
    supplied as .ogg/.wav/etc rather than .mp3. */
 const AUDIO_EXT = {
@@ -39,10 +50,9 @@ const COIN_ANIMS = {
    against each strip's pixel width. */
 const ANIMS = {
   wall_slide: ['wall_slide', 4, 10, -1],
-  wall_stick: ['wall_stick', 6, 16, 0],
   wall_jump: ['wall_jump', 5, 18, 0],
   fall: ['fall', 4, 10, -1],
-  death: ['death', 18, 14, 0],
+  death: ['death', 9, 14, 0],
 };
 
 export default class PreloadScene extends Phaser.Scene {
@@ -54,7 +64,8 @@ export default class PreloadScene extends Phaser.Scene {
     this._progressBar();
 
     for (const [key, [file]] of Object.entries(ANIMS)) {
-      this.load.spritesheet(key, `assets/character/${file}.png`, CELL);
+      const cell = CHAR_CELL_OVERRIDE[key] || CELL;
+      this.load.spritesheet(key, `assets/character/${file}.png`, cell);
     }
 
     for (const k of ['obs_ac', 'obs_pipe', 'obs_dish', 'obs_fan']) {
@@ -106,11 +117,20 @@ export default class PreloadScene extends Phaser.Scene {
 
     makeWallTexture(this);      // generated, but final
 
-    /* The game runs NEAREST filtering globally for the pixel art, which
-       makes detailed, text-bearing artwork look ragged once the device
-       scales it by a non-integer factor. The banners are authored at 2x
-       and carry baked text, so they opt into smooth filtering. */
-    for (const key of ['ui_banner_level', 'ui_banner_sponsor', 'title_bg', 'gameover_bg']) {
+    /* The game runs NEAREST filtering globally for the pixel-art pack,
+       which makes any smooth/non-pixel texture look BOTH blurry and
+       jagged at once once it's scaled - hard blocky edges around what
+       should be soft gradients. Everything drawn in the new smooth style
+       (the character animations, pickups, banners, menu screens) has to
+       opt into LINEAR filtering individually here, or it inherits the
+       pixel-art default no matter how clean the source file is - that
+       mismatch, not the art itself, is what "still looks pixelated in
+       the game" almost always turns out to be. Add every new-style key
+       here as it's introduced; once nothing pixel-art remains, this
+       whole per-key list can be replaced by a single global default. */
+    for (const key of ['ui_banner_level', 'ui_banner_sponsor', 'title_bg', 'gameover_bg',
+      'wall_slide', 'fall', 'wall_jump', 'death', 'icon_magnet', 'icon_energy',
+      'coin_spin', 'coin_collect']) {
       if (this.textures.exists(key)) {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
       }

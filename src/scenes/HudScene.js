@@ -2,9 +2,10 @@
    HUD, in a scene of its own so gameplay never has to think about UI
    layering or reset it between runs.
 
-   One bar across the top: coins on the left, depth on the right. The
-   active-power-up badge sits below it rather than inside, so the bar's
-   layout never shifts when a power-up is picked up.
+   One bar across the top: coins on the left, depth on the right. Active
+   power-up badges sit below it rather than inside, so the bar's own
+   layout never shifts when one is picked up - see update() for how they
+   order and slide themselves.
 
    Level banners deliberately do NOT live here - they are rigged across
    the alley as world objects that scroll past the runner. See
@@ -14,7 +15,7 @@
 import Phaser from 'phaser';
 import { W, HUD } from '../config/GameConfig.js';
 import GameSession from '../core/GameSession.js';
-import { ShieldPickup } from '../entities/Pickup.js';
+import { ShieldPickup, MagnetPickup } from '../entities/Pickup.js';
 import { makeHudBarTexture, makeHudChipTexture } from '../art/HudBar.js';
 
 const FONT = 'system-ui, sans-serif';
@@ -50,13 +51,21 @@ export default class HudScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '17px', color: '#7d8bab',
     }).setOrigin(1, 0.5);
 
-    /* --- active power-up badge, below the bar --- */
-    this.badge = this.add.container(right - 44, cy + HUD.barH / 2 + 52);
-    this.badge.add(this.add.image(0, 0, 'hud_chip'));
-    this.badge.add(
-      this.add.image(0, 0, ShieldPickup.icon).setDisplaySize(50, 50),
-    );
-    this.badge.setVisible(false);
+    /* --- active power-up badges, below the bar ---
+       Slotted by ORDER COLLECTED, not by which power-up it is: whichever
+       became active first sits in the corner (slot 0, nearest the bar);
+       anything collected after it takes the next slot out. If the corner
+       one expires while another is still active, the survivor slides
+       into the corner rather than leaving a gap - the row always stays
+       packed against the corner with no holes in it. */
+    const badgeY = cy + HUD.barH / 2 + 52;
+    this._badgeSlotX = (i) => right - 44 - i * 84;
+
+    this._powerups = [
+      { key: 'shield', badge: this._makeBadge(badgeY, ShieldPickup.icon), isActive: (g) => g.runner.shielded },
+      { key: 'magnet', badge: this._makeBadge(badgeY, MagnetPickup.icon), isActive: (g) => g.time.now < g.magnetUntil },
+    ];
+    this._activeOrder = []; // keys, oldest-still-active first (slot 0)
 
     this._onScore = (s) => this.scoreText.setText(String(s));
     this._onCoins = (c) => this.coinText.setText(String(c));
@@ -74,18 +83,53 @@ export default class HudScene extends Phaser.Scene {
     const game = this.scene.get('Game');
     if (!game || !game.runner) return;
 
-    const on = game.runner.shielded;
-    if (on === this._badgeOn) return;
+    /* Newly active -> joins the end of the order (outermost open slot).
+       Newly inactive -> drops out of the order entirely, which is what
+       causes everything after it to shift down an index and slide in. */
+    for (const p of this._powerups) {
+      const active = p.isActive(game);
+      const wasActive = this._activeOrder.includes(p.key);
+      if (active && !wasActive) this._activeOrder.push(p.key);
+      else if (!active && wasActive) {
+        this._activeOrder = this._activeOrder.filter((k) => k !== p.key);
+        p.badge.setVisible(false);
+      }
+    }
 
-    /* Popped in rather than snapped, so picking a power-up up registers
-       even while the player's attention is on the alley. */
-    this._badgeOn = on;
-    this.badge.setVisible(on);
-    if (!on) return;
-
-    this.badge.setScale(0.6);
-    this.tweens.add({
-      targets: this.badge, scale: 1, duration: 220, ease: 'Back.easeOut',
+    this._activeOrder.forEach((key, slot) => {
+      const p = this._powerups.find((pp) => pp.key === key);
+      this._placeBadge(p.badge, slot);
     });
+  }
+
+  _makeBadge(y, icon) {
+    const badge = this.add.container(0, y);
+    badge.add(this.add.image(0, 0, 'hud_chip'));
+    badge.add(this.add.image(0, 0, icon).setDisplaySize(50, 50));
+    badge.setVisible(false);
+    return badge;
+  }
+
+  /** Puts a badge in slot `slot` (0 = corner). A badge becoming visible
+      for the first time snaps straight to its slot and pops in with a
+      scale tween; one that's already visible but changing slot (because
+      something ahead of it just dropped out) tweens its X instead, so it
+      visibly slides into the gap rather than teleporting. */
+  _placeBadge(badge, slot) {
+    const targetX = this._badgeSlotX(slot);
+
+    if (!badge.visible) {
+      badge.setVisible(true).setPosition(targetX, badge.y).setScale(0.6);
+      this.tweens.add({
+        targets: badge, scale: 1, duration: 220, ease: 'Back.easeOut',
+      });
+      return;
+    }
+
+    if (badge.x !== targetX) {
+      this.tweens.add({
+        targets: badge, x: targetX, duration: 200, ease: 'Cubic.easeOut',
+      });
+    }
   }
 }

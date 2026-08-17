@@ -2,15 +2,16 @@
    Level banners + the sponsored slow-mo moment.
 
    Banners are rigged across the alley as world objects and scroll up
-   past the runner. Every Nth level is sponsored: a bigger banner, and
-   the ONE shared TimeScale eases down to ~35% so it is actually read,
-   then ramps back. Never a hard pause - the brief is specific that this
-   should feel like a breather, not an interruption.
+   past the runner. That part is always on.
 
-   The slow-mo is triggered by the BANNER COMING INTO VIEW, not by the
-   level counter ticking over. Those are different moments: the level
-   changes while the banner is still below the fold, and slowing the
-   world down before the player can see why would just feel like lag.
+   SPONSOR BANNERS AND THE SLOW-MO ARE CURRENTLY DISABLED - spawn() below
+   hardcodes `sponsored = false` for every level, so this is dormant, not
+   removed. When re-enabled: every Nth level would be sponsored - a
+   bigger banner, and the ONE shared TimeScale easing down to ~35% so it
+   is actually read, then ramping back. Never a hard pause. The slow-mo
+   is triggered by the BANNER COMING INTO VIEW, not by the level counter
+   ticking over, since the level can change while the banner is still
+   below the fold.
    ===================================================================== */
 
 import { H, SCORING } from '../config/GameConfig.js';
@@ -18,7 +19,9 @@ import TimeScale from '../core/TimeScale.js';
 import GameSession from '../core/GameSession.js';
 import Audio from '../core/AudioManager.js';
 import LevelBanner from '../entities/LevelBanner.js';
-import { SLOWMO, isSponsoredLevel } from '../config/SponsorConfig.js';
+import { SLOWMO } from '../config/SponsorConfig.js';
+// isSponsoredLevel from '../config/SponsorConfig.js' - re-import when
+// sponsor banners are switched back on (see spawn() below).
 
 /* Spawn just below the fold so the banner arrives promptly after the
    level ticks over rather than trailing it by a visible beat. */
@@ -54,7 +57,13 @@ export default class MilestoneManager {
   spawn(level) {
     if (level <= 0) return;
 
-    const sponsored = isSponsoredLevel(level);
+    /* Sponsor banners and the slow-mo they trigger are switched off for
+       now - every level gets the plain banner, no exceptions. Nothing
+       else needed to change: banner.sponsored being false already makes
+       update() skip _slowMo() below, and the sponsored clearance/asset
+       paths just go unused rather than needing to be removed. Swap this
+       back to `isSponsoredLevel(level)` to re-enable. */
+    const sponsored = false;
     const banner = new LevelBanner(this.scene, {
       title: `LEVEL ${level}`,
       sponsored,

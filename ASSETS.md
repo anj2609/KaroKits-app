@@ -7,19 +7,32 @@ allows. Nothing aspirational — if it's listed here, it's on screen.
 
 ## Character
 
-`public/assets/character/` — **MonoPixelArt, 2D Free Animated Character Pack**
-(<https://monopixelart.itch.io/character-pack>), the `Character-No-Weapon` set.
+`public/assets/character/` — fully migrated from **MonoPixelArt, 2D Free
+Animated Character Pack** (<https://monopixelart.itch.io/character-pack>, the
+`Character-No-Weapon` set) to hand/AI-generated non-pixel art. Each animation
+has its own frame-cell size and display scale (`CHAR_CELL_OVERRIDE` in
+`PreloadScene.js`, `RUNNER.animScale` in `GameConfig.js`) rather than sharing
+the pack's old fixed 96×64 grid.
 
-One strip per animation, cells of **96 × 64**. Drawn at **2.6×**, so the runner
-is about 52 × 146 px on screen.
+| File | Size | Frames | Used for |
+|---|---|---|---|
+| `wall_slide.png` | 440 × 224 | 4 | default descent, clinging to a wall |
+| `wall_jump.png` | 1500 × 290 | 5 | the push-off, rotating through a front view mid-leap |
+| `fall.png` | 440 × 224 | 4 | mid-arc, crossing the alley |
+| `death.png` | 5220 × 380 | 9 | run over — stumble, buckle, collapse flat |
 
-| File | Source strip | Size | Frames | Used for |
-|---|---|---|---|---|
-| `wall_slide.png` | `wall-slide-loop` | 384 × 64 | 4 | default descent, clinging to a wall |
-| `wall_stick.png` | `wall-stick` | 576 × 64 | 6 | landing on the far wall |
-| `wall_jump.png` | `wall-jump-off` | 480 × 64 | 5 | the push-off |
-| `fall.png` | `fall` | 384 × 64 | 4 | mid-arc, crossing the alley |
-| `death.png` | `Die` | 1728 × 64 | 18 | run over |
+All new art now; the MonoPixelArt pack is no longer used anywhere.
+
+There is no landing animation - arriving at a wall goes straight into
+`wall_slide.png`, no transition frame in between.
+
+Each animation is scaled to land on a comparable on-screen size (roughly
+matching the old pack's ~52 × 146 px) via its own entry in `RUNNER.animScale`,
+since the new art's native resolution varies a lot per animation and a single
+shared multiplier would either blur the small ones or blow up the large ones.
+
+`wall_stick.png` (a landing transition) was tried and removed — arriving at a
+wall goes straight into `wall_slide.png` now, no frame in between.
 
 **Licence:** free (name-your-own-price). Commercial use allowed, no attribution
 required, redistribution of the assets themselves not allowed.
