@@ -98,9 +98,7 @@ export class CoinPickup extends Pickup {
   static icon = 'coin_spin';
   static anim = 'coin_spin';
   static size = 60;
-  /* Position is passed on so the collect burst plays where the coin was,
-     not where the runner is. */
-  collect(scene) { scene.onCoin(this.x, this.y); }
+  collect(scene) { scene.onCoin(); }
 }
 
 /* The shield power-up is always drawn as the sponsor's product - there is

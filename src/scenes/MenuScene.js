@@ -10,13 +10,20 @@ import Phaser from 'phaser';
 import { W, H } from '../config/GameConfig.js';
 import GameSession from '../core/GameSession.js';
 import Audio from '../core/AudioManager.js';
-import {
-  makeButtonTexture, makeSpeakerTexture, BUTTON_STYLE,
-} from '../art/UiPanels.js';
+import { makeSpeakerTexture, BUTTON_TEXT } from '../art/UiPanels.js';
 
 const FONT = 'system-ui, sans-serif';
-const BTN_W = 380;
-const BTN_H = 112;
+/* Button labels only - a condensed, techy face that matches the neon
+   HUD-panel art better than a plain system font. Loaded in index.html;
+   falls back to FONT if it's ever slow to arrive. */
+const BTN_FONT = "'Rajdhani', system-ui, sans-serif";
+
+/* button-large.png (assets/ui/button-large.png, native size, see
+   ASSETS.md) is used for every button now, title screen included -
+   button-small.png is still available but no longer used here. */
+const TITLE_BTN_W = 334;
+const TITLE_BTN_H = 112;
+const TITLE_MARGIN_RIGHT = 65;
 
 export default class MenuScene extends Phaser.Scene {
   constructor() {
@@ -28,8 +35,6 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   create() {
-    makeButtonTexture(this, 'btn_primary', BTN_W, BTN_H, BUTTON_STYLE.primary);
-    makeButtonTexture(this, 'btn_secondary', BTN_W, BTN_H, BUTTON_STYLE.secondary);
     makeSpeakerTexture(this, 'speaker_on', true);
     makeSpeakerTexture(this, 'speaker_off', false);
 
@@ -85,11 +90,16 @@ export default class MenuScene extends Phaser.Scene {
     scrim.fillGradientStyle(0x080b12, 0x080b12, 0x080b12, 0x080b12, 0, 0, 0.9, 0.9);
     scrim.fillRect(0, H * 0.5, W, H * 0.5);
 
-    const playY = H * 0.74;
-    this._button(playY, 'btn_primary', 'PLAY', BUTTON_STYLE.primary.text,
-      () => this.scene.start('Game'));
-    this._button(playY + BTN_H + 24, 'btn_secondary', 'QUIT',
-      BUTTON_STYLE.secondary.text, () => this._quit());
+    /* Right-of-centre rather than hard against the edge - the artwork's
+       subject and logo both sit left-of-centre, leaving room here, but
+       pulling these in toward the middle reads better than hugging the
+       screen edge. */
+    const btnX = W - TITLE_MARGIN_RIGHT - TITLE_BTN_W / 2;
+    const playY = H * 0.58;
+    this._button(playY, 'ui_button-large', 'PLAY', BUTTON_TEXT,
+      () => this.scene.start('Game'), btnX, '40px');
+    this._button(playY + TITLE_BTN_H + 20, 'ui_button-large', 'QUIT',
+      BUTTON_TEXT, () => this._quit(), btnX, '40px');
   }
 
   /* Quitting only genuinely works once this is wrapped with Capacitor -
@@ -126,9 +136,9 @@ export default class MenuScene extends Phaser.Scene {
     this._stat(at, 780, `${GameSession.score}`, 'DEPTH', '#ffffff');
     this._stat(at, 985, `${GameSession.coins}`, 'COINS', '#ffd479');
 
-    const btn = at(426, 1390);
-    this._button(btn.y, 'btn_primary', 'RUN AGAIN',
-      BUTTON_STYLE.primary.text, () => this.scene.start('Game'));
+    const btn = at(426, 1440);
+    this._button(btn.y, 'ui_button-large', 'RUN AGAIN',
+      BUTTON_TEXT, () => this.scene.start('Game'), W / 2, '42px');
   }
 
   /** One stat block, positioned by artwork Y. */
@@ -144,17 +154,16 @@ export default class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5);
   }
 
-  _button(y, texture, label, colour, onPress) {
-    const btn = this.add.image(W / 2, y, texture);
-    const text = this.add.text(W / 2, y - 4, label, {
-      fontFamily: FONT, fontSize: '42px', fontStyle: 'bold',
-      color: Phaser.Display.Color.IntegerToColor(colour).rgba,
+  _button(y, texture, label, colour, onPress, x = W / 2, fontSize = '34px') {
+    const btn = this.add.image(x, y, texture);
+    const text = this.add.text(x, y - 3, label, {
+      fontFamily: BTN_FONT, fontSize, fontStyle: 'bold', color: colour,
     }).setOrigin(0.5);
 
     btn.setInteractive({ useHandCursor: true });
     btn.on('pointerdown', () => {
-      /* Nudged down rather than scaled, so it reads as the raised key
-         being pressed into its own shadow. */
+      /* Nudged down rather than scaled, so it reads as the button
+         settling into its own drop shadow. */
       Audio.play('sfx_click');
       this.tweens.add({
         targets: [btn, text],

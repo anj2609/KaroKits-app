@@ -7,12 +7,15 @@
    away things do not rush past you.
 
    Its only motion is a slight horizontal slide as the runner switches
-   walls, with nearer bands sliding further than distant ones. Because
-   the art is scaled to fill the screen height it ends up much wider than
-   the alley gap, so there is ample room to slide and no edge can appear.
+   walls, with nearer bands sliding further than distant ones. Each band
+   is near its native width, still comfortably wider than the alley gap,
+   so there is room to slide and no edge can appear. See BACKDROP in
+   GameConfig.js for why the bands are stacked at different Y positions
+   rather than all drawn full-height at y=0.
    ===================================================================== */
 
 import { H, WALL, BACKDROP, SRC_BACKDROP } from '../config/GameConfig.js';
+import { makeSky } from '../art/SkyBackdrop.js';
 
 export default class AlleyScroller {
   constructor(scene) {
@@ -22,18 +25,24 @@ export default class AlleyScroller {
     this.centerX = WALL.leftInner + innerW / 2;
     this.halfSpan = innerW / 2;
 
-    const scale = BACKDROP.scale;
-    const fullW = SRC_BACKDROP.w * scale;
-    const fullH = SRC_BACKDROP.h * scale;
+    /* Sky is generated, not loaded - see art/SkyBackdrop.js. It sits
+       behind every band below, at full screen size with no shift of its
+       own (it has no features to move). */
+    this.sky = makeSky(scene);
 
-    /* Every band is the same size and origin, stacked back to front. They
-       overhang the alley on both sides by design - the walls are opaque
-       and drawn on top, so the overhang is never visible. */
+    /* Every band is sized and positioned by its own cfg.scale/y - see
+       BACKDROP.layers for why. srcW/srcH default to SRC_BACKDROP but a
+       layer can override them when it was authored at a different
+       native size/aspect than the rest. They overhang the alley on both
+       sides by design - the walls are opaque and drawn on top, so the
+       overhang is never visible. */
     this.layers = BACKDROP.layers.map((cfg, i) => {
+      const srcW = cfg.srcW ?? SRC_BACKDROP.w;
+      const srcH = cfg.srcH ?? SRC_BACKDROP.h;
       const image = scene.add
-        .image(this.centerX, 0, cfg.key)
-        .setOrigin(0.5, 0)
-        .setDisplaySize(fullW, fullH)
+        .image(this.centerX, cfg.y, cfg.key)
+        .setOrigin(0.5, cfg.originY ?? 0)
+        .setDisplaySize(srcW * cfg.scale, srcH * cfg.scale)
         .setDepth(i);
       return { image, cfg, baseX: this.centerX };
     });

@@ -122,22 +122,9 @@ export default class GameScene extends Phaser.Scene {
 
   /* --- pickup callbacks --- */
 
-  onCoin(x, y) {
+  onCoin() {
     GameSession.addCoin();
     Audio.play('sfx_coin');
-    this._coinBurst(x, y);
-  }
-
-  /** One-shot pickup flourish, destroyed when the animation finishes. */
-  _coinBurst(x, y) {
-    if (!this.anims.exists('coin_collect')) return;
-
-    const burst = this.add.sprite(x, y, 'coin_collect')
-      .setDisplaySize(72, 72)
-      .setDepth(46);
-
-    burst.play('coin_collect');
-    burst.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => burst.destroy());
   }
 
   onShield() {

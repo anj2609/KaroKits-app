@@ -218,22 +218,44 @@ export const OBSTACLE = {
    sliding further. The runner only moves sideways by tapping, so the
    game's single input is what drives the whole effect.
 
-   The source is 576x324 (16:9). It is scaled to fill the screen height,
-   which makes it far wider than the alley gap - so there is plenty of
-   art to slide across and an edge can never come into view.
+   The source is 576x324 (16:9), same native size as the old pixel pack.
+   It is NOT stretched to fill the screen height any more - the new art
+   is smooth-shaded rather than pixel art, and a ~4-5x stretch (this
+   canvas runs far taller than 324px) blurred it badly. Every layer stays
+   near its native size instead.
+
+   The buildings layers share ONE bottom baseline instead of being
+   stacked at staggered top positions - that earlier approach left each
+   layer's own flat solid ground-fill colour showing as an ugly plain
+   band above the next layer, since offsetting from the top just moves
+   where that solid fill sits rather than revealing anything behind it.
+
+   Anchoring every buildings layer to the same bottom edge and scaling
+   the nearer ones larger is how real layered skylines work: they all
+   sit on the same "ground", the nearer layer is bigger and drawn on
+   top, and the farther layer still comes through in the gaps between
+   its buildings and above its roofline - true silhouette negative
+   space, not a staggered offset trick.
+
+   The sky behind all of them is generated in code (see
+   art/SkyBackdrop.js), not loaded - a flat gradient has no fine detail
+   to blur regardless of scale, which sidesteps the whole
+   source-resolution problem the loaded layers have to work around. It's
+   wired up directly in AlleyScroller rather than through BACKDROP.layers
+   below, since it needs no shiftX/scale tuning of its own.
    ===================================================================== */
 export const SRC_BACKDROP = { w: 576, h: 324 };
 
 export const BACKDROP = {
-  /* Scale to fill height. The excess width is the parallax headroom. */
-  get scale() { return H / SRC_BACKDROP.h; },
-
   layers: [
-    { key: 'city_1', shiftX: 0 },    // sky - no shift, it has no features
-    { key: 'city_2', shiftX: 6 },    // farthest
-    { key: 'city_3', shiftX: 13 },
-    { key: 'city_4', shiftX: 22 },
-    { key: 'city_5', shiftX: 34 },   // nearest
+    /* Buildings layers all share the bottom edge as their anchor - see
+       the comment above. Scale increases toward the nearest layer, not
+       for realism so much as so each nearer layer is drawn bigger and on
+       top, the way foreground always reads as closer. */
+    { key: 'city_2', shiftX: 6, y: H, originY: 1, scale: 1.5 },   // farthest
+    { key: 'city_3', shiftX: 13, y: H, originY: 1, scale: 1.8 },
+    { key: 'city_4', shiftX: 22, y: H, originY: 1, scale: 2.1 },
+    { key: 'city_5', shiftX: 34, y: H, originY: 1, scale: 2.5 },  // nearest
   ],
 
   /* How fast the bands ease toward the runner's side. Instant tracking

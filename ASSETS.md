@@ -46,22 +46,29 @@ required, redistribution of the assets themselves not allowed.
 
 ## City backdrop
 
-`public/assets/background/city/` — **CraftPix, Free Scrolling City Backgrounds
-Pixel Art** (<https://craftpix.net/freebies/free-scrolling-city-backgrounds-pixel-art/>).
+`public/assets/background/city/` — migrated from **CraftPix, Free Scrolling
+City Backgrounds Pixel Art**
+(<https://craftpix.net/freebies/free-scrolling-city-backgrounds-pixel-art/>)
+to hand/AI-generated non-pixel art, same layer roles.
 
-All **576 × 324**. Scaled to fill screen height (~4×), which makes them far wider
-than the alley — that surplus is the parallax headroom.
+The sky (formerly `layer1.png`) is generated in code instead of loaded — see
+[`art/SkyBackdrop.js`](src/art/SkyBackdrop.js) — since a flat gradient has no
+fine detail to blur regardless of scale. The four buildings layers stay near
+their native size on screen and share one bottom anchor, each nearer one
+drawn bigger and on top — see `BACKDROP` in
+[`GameConfig.js`](src/config/GameConfig.js) for why.
+
+Roughly **576 × 324** (`layer2.png` is 594 × 324; the extra width is just more
+parallax headroom).
 
 | File | Role | Horizontal parallax |
 |---|---|---|
-| `layer1.png` | sky gradient | 0 px (no features to move) |
 | `layer2.png` | farthest buildings | 6 px |
 | `layer3.png` | mid | 13 px |
 | `layer4.png` | near | 22 px |
 | `layer5.png` | nearest silhouette | 34 px |
 
-**Licence:** royalty-free, unlimited projects, commercial use permitted. Cannot be
-resold or redistributed as assets.
+**Licence:** ours (AI-generated). The CraftPix pack is no longer used.
 
 > These do **not** scroll vertically. They're a single static vista; the only
 > motion is a slight horizontal slide as the runner switches walls.
@@ -70,8 +77,9 @@ resold or redistributed as assets.
 
 ## Obstacles
 
-`public/assets/obstacles/` — **drawn in-house.** All **181 × 192**, displayed at
-**130 × 138** (95% of the runner's height).
+`public/assets/obstacles/` — **drawn in-house**, migrated to the new
+non-pixel art style. All **181 × 192**, displayed at **130 × 138** (95% of the
+runner's height).
 
 | File | What it is |
 |---|---|
@@ -108,6 +116,27 @@ release.
 
 ---
 
+## Menu buttons
+
+`public/assets/ui/` — **hand/AI-generated**, a sci-fi HUD-panel look (cut
+corners, dark glass fill, glowing neon edge, diagonal hazard-stripe accent).
+Loaded at native size, no resampling.
+
+| File | Size | Used for |
+|---|---|---|
+| `button-small.png` | 244 × 80 | title screen - PLAY and QUIT share this one |
+| `button-large.png` | 334 × 112 | result screen - RUN AGAIN |
+
+The game draws only the label text on top (`BUTTON_TEXT` in
+[`art/UiPanels.js`](src/art/UiPanels.js)); everything else is baked into the
+art. `UiPanels.js` used to generate this panel in code - the reasoning behind
+the look (cut corners, glow, stripes) is preserved there in comment form even
+though the drawing code itself is gone.
+
+**Licence:** ours (AI-generated).
+
+---
+
 ## Generated in code — no files
 
 **Licence:** ours, no third-party rights.
@@ -115,9 +144,10 @@ release.
 | Source | Texture | Size | Why generated |
 |---|---|---|---|
 | [`art/WallTexture.js`](src/art/WallTexture.js) | `alley_wall` | 96 × 256 | must tile seamlessly forever, however far the player falls |
+| [`art/SkyBackdrop.js`](src/art/SkyBackdrop.js) | `city_sky` | screen-sized | flat gradient - no fine detail, so no source resolution to blur at any scale |
 | [`art/HudBar.js`](src/art/HudBar.js) | `hud_panel` | 620 × 96 | drawn at exactly its display size, so there is no resampling |
 | [`art/HudBar.js`](src/art/HudBar.js) | `hud_chip` | 78 × 78 | badge behind the active power-up icon |
-| [`art/UiPanels.js`](src/art/UiPanels.js) | `btn_primary`, `btn_secondary` | 380 × 112 | menu buttons, palette taken from the title artwork |
+| [`art/UiPanels.js`](src/art/UiPanels.js) | `speaker_on`, `speaker_off` | 76 × 76 | matches the drawn HUD chrome rather than importing a lone icon |
 
 ---
 
@@ -125,20 +155,20 @@ release.
 
 `public/assets/pickups/`
 
-### Coin — Shiezy, Animated Pixel Art Coin Pack
-
-<https://shiezy.itch.io/animated-pixel-art-coin-pack>
+### Coin — hand/AI-generated, replacing the Shiezy pixel pack
 
 | File | Size | Frames | Used for |
 |---|---|---|---|
-| `gold_spin.png` | 175 × 25 | 7 of 25 × 25 | the coin itself, looping at 12 fps |
-| `gold_collect.png` | 150 × 25 | 6 of 25 × 25 | one-shot burst where a coin is picked up, 18 fps |
+| `coin_spin.png` | 5700 × 570 | 10 of 570 × 570 | the coin itself, looping at 12 fps |
 
-Coin displays at 60 × 60; the collect burst at 72 × 72. Frame 0 of `gold_spin`
-also serves as the static coin icon in the HUD and on the result screen.
+Coin displays at 60 × 60. Frame 0 also serves as the static coin icon in the
+HUD and on the result screen.
 
-**Licence:** free pack from itch.io — confirm the pack's stated terms before
-commercial release.
+There is no collect-burst animation any more — picking up a coin plays
+`sfx_coin` only, no on-screen flourish. (The old `gold_collect.png` burst and
+its `coin_collect` animation were removed outright, not replaced.)
+
+**Licence:** ours (AI-generated).
 
 ### Power-ups — drawn in-house
 

@@ -11,10 +11,6 @@ new Phaser.Game({
   height: H,
   backgroundColor: '#11151f',
   parent: 'game',
-  /* Pixel art: no smoothing, and round to whole pixels so the upscaled
-     96x64 character sheet stays crisp instead of shimmering. */
-  pixelArt: true,
-  roundPixels: true,
   /* FIT scales the logical canvas to the screen preserving aspect. Since
      H is derived from the device's own aspect ratio, the fit is near-exact
      and the letterbox bars are effectively zero on a phone. */

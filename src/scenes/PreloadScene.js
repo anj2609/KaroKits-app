@@ -1,13 +1,15 @@
 /* =====================================================================
    Asset loading.
 
-   The MonoPixelArt pack ships ONE STRIP PER ANIMATION rather than a
-   single combined sheet, which is why each state is loaded as its own
-   spritesheet below. Frame counts are exact (strip width / 96), not
-   guessed - so these numbers are correct, not placeholders.
+   Every animation ships as ONE STRIP PER STATE rather than a single
+   combined sheet, which is why each is loaded as its own spritesheet
+   below with its own frame-cell size - see CHAR_CELL below and
+   RUNNER.animScale in GameConfig.js for why cell size and display scale
+   are paired per animation.
 
-   The alley wall is the one texture still generated rather than loaded -
-   see art/WallTexture.js for why. Everything else is authored art.
+   The alley wall and sky are the two textures still generated rather
+   than loaded - see art/WallTexture.js and art/SkyBackdrop.js for why.
+   Everything else is authored art.
    ===================================================================== */
 
 import Phaser from 'phaser';
@@ -17,14 +19,11 @@ import { ShieldPickup } from '../entities/Pickup.js';
 import { makeWallTexture } from '../art/WallTexture.js';
 import { OBSTACLE_KINDS } from '../entities/Obstacle.js';
 
-const CELL = { frameWidth: 96, frameHeight: 64 };
-const COIN_CELL = { frameWidth: 25, frameHeight: 25 };
+const COIN_SPIN_CELL = { frameWidth: 570, frameHeight: 570 };
 
-/* Per-key frame-cell override for character animations authored at a
-   different native resolution than the pixel-art pack's 96x64 - see
-   RUNNER.animScale in GameConfig.js for why this pairs with a scale
-   entry there. Add a matching pair here as each animation is replaced. */
-const CHAR_CELL_OVERRIDE = {
+/* Per-key frame-cell size for each character animation - every one is
+   authored at its own native resolution, so there is no shared default. */
+const CHAR_CELL = {
   wall_slide: { frameWidth: 110, frameHeight: 224 },
   fall: { frameWidth: 110, frameHeight: 224 },
   wall_jump: { frameWidth: 300, frameHeight: 290 },
@@ -39,11 +38,10 @@ const AUDIO_EXT = {
   sfx_jump: 'wav',
 };
 
-/* Coin animations. `spin` loops on the pickup itself; `collect` is a
-   one-shot burst played where it was picked up. */
+/* Coin animation - loops on the pickup itself. There is no collect-burst
+   animation any more; picking up a coin is silent-but-for-sfx. */
 const COIN_ANIMS = {
-  coin_spin: { frames: 7, frameRate: 12, repeat: -1 },
-  coin_collect: { frames: 6, frameRate: 18, repeat: 0 },
+  coin_spin: { frames: 10, frameRate: 12, repeat: -1 },
 };
 
 /* key -> [file, frameCount, frameRate, repeat]. Frame counts verified
@@ -64,23 +62,23 @@ export default class PreloadScene extends Phaser.Scene {
     this._progressBar();
 
     for (const [key, [file]] of Object.entries(ANIMS)) {
-      const cell = CHAR_CELL_OVERRIDE[key] || CELL;
-      this.load.spritesheet(key, `assets/character/${file}.png`, cell);
+      this.load.spritesheet(key, `assets/character/${file}.png`, CHAR_CELL[key]);
     }
 
     for (const k of ['obs_ac', 'obs_pipe', 'obs_dish', 'obs_fan']) {
       this.load.image(k, `assets/obstacles/${k}.png`);
     }
 
-    /* City parallax bands, back to front. layer1 is the sky gradient. */
-    for (let i = 1; i <= 5; i++) {
+    /* City parallax bands, back to front. The sky is generated in code
+       (see art/SkyBackdrop.js) rather than loaded - no layer1 any more. */
+    for (let i = 2; i <= 5; i++) {
       this.load.image(`city_${i}`, `assets/background/city/layer${i}.png`);
     }
 
     this.load.image('title_bg', 'assets/background/image.png');
     this.load.image('gameover_bg', 'assets/background/gameover.png');
 
-    for (const k of ['banner_level', 'banner_sponsor']) {
+    for (const k of ['banner_level', 'banner_sponsor', 'button-small', 'button-large']) {
       this.load.image(`ui_${k}`, `assets/ui/${k}.png`);
     }
     /* Audio is optional by design - AudioManager checks the cache before
@@ -103,8 +101,7 @@ export default class PreloadScene extends Phaser.Scene {
 
     /* Pickups live in their own folder because they are IN-WORLD art
        rather than UI, and match the game's pixel style. */
-    this.load.spritesheet('coin_spin', 'assets/pickups/gold_spin.png', COIN_CELL);
-    this.load.spritesheet('coin_collect', 'assets/pickups/gold_collect.png', COIN_CELL);
+    this.load.spritesheet('coin_spin', 'assets/pickups/coin_spin.png', COIN_SPIN_CELL);
     for (const k of ['magnet', 'energy']) {
       this.load.image(`icon_${k}`, `assets/pickups/${k}.png`);
     }
@@ -116,25 +113,6 @@ export default class PreloadScene extends Phaser.Scene {
     ShieldPickup.icon = SPONSOR.brandedIcon;
 
     makeWallTexture(this);      // generated, but final
-
-    /* The game runs NEAREST filtering globally for the pixel-art pack,
-       which makes any smooth/non-pixel texture look BOTH blurry and
-       jagged at once once it's scaled - hard blocky edges around what
-       should be soft gradients. Everything drawn in the new smooth style
-       (the character animations, pickups, banners, menu screens) has to
-       opt into LINEAR filtering individually here, or it inherits the
-       pixel-art default no matter how clean the source file is - that
-       mismatch, not the art itself, is what "still looks pixelated in
-       the game" almost always turns out to be. Add every new-style key
-       here as it's introduced; once nothing pixel-art remains, this
-       whole per-key list can be replaced by a single global default. */
-    for (const key of ['ui_banner_level', 'ui_banner_sponsor', 'title_bg', 'gameover_bg',
-      'wall_slide', 'fall', 'wall_jump', 'death', 'icon_magnet', 'icon_energy',
-      'coin_spin', 'coin_collect']) {
-      if (this.textures.exists(key)) {
-        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-      }
-    }
 
     /* Check the texture cache rather than trusting `loaderror`: a dev
        server that falls back to index.html for unknown paths returns 200
