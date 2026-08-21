@@ -8,9 +8,14 @@
    keeping the two in lockstep is fiddlier than just integrating against
    one shared dt - which is all this needs anyway.
 
-   Two states, and the whole risk/reward dial sits between them:
-     CLINGING - slow, friction-limited slide down the current wall
-     LAUNCHED - free-fall arc across the alley, faster, less reaction time
+   Two states. Note that neither is slower than the other: the walls have
+   no friction, so there is ONE descent model and a tap steers without
+   costing momentum. See RUNNER.fallGravity in GameConfig.
+     CLINGING - riding a wall, still falling at the stage's terminal speed.
+                The only state in which a tap does anything
+     LAUNCHED - mid-arc between the walls. The push-off is purely
+                horizontal, so descent continues at exactly the rate it
+                was already at
    ===================================================================== */
 
 import Phaser from 'phaser';

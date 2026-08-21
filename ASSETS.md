@@ -10,7 +10,7 @@ allows. Nothing aspirational — if it's listed here, it's on screen.
 `public/assets/character/` — fully migrated from **MonoPixelArt, 2D Free
 Animated Character Pack** (<https://monopixelart.itch.io/character-pack>, the
 `Character-No-Weapon` set) to hand/AI-generated non-pixel art. Each animation
-has its own frame-cell size and display scale (`CHAR_CELL_OVERRIDE` in
+has its own frame-cell size and display scale (`CHAR_CELL` in
 `PreloadScene.js`, `RUNNER.animScale` in `GameConfig.js`) rather than sharing
 the pack's old fixed 96×64 grid.
 
@@ -19,12 +19,11 @@ the pack's old fixed 96×64 grid.
 | `wall_slide.png` | 440 × 224 | 4 | default descent, clinging to a wall |
 | `wall_jump.png` | 1500 × 290 | 5 | the push-off, rotating through a front view mid-leap |
 | `fall.png` | 440 × 224 | 4 | mid-arc, crossing the alley |
-| `death.png` | 5220 × 380 | 9 | run over — stumble, buckle, collapse flat |
+| `death.png` | 4320 × 310 | 9 | run over — stumble, buckle, collapse flat |
 
-All new art now; the MonoPixelArt pack is no longer used anywhere.
-
-There is no landing animation - arriving at a wall goes straight into
-`wall_slide.png`, no transition frame in between.
+All new art now; the MonoPixelArt pack is no longer used anywhere. Three of its
+strips are still sitting unused in the folder — see
+[Unused files still in the tree](#unused-files-still-in-the-tree).
 
 Each animation is scaled to land on a comparable on-screen size (roughly
 matching the old pack's ~52 × 146 px) via its own entry in `RUNNER.animScale`,
@@ -34,8 +33,11 @@ shared multiplier would either blur the small ones or blow up the large ones.
 `wall_stick.png` (a landing transition) was tried and removed — arriving at a
 wall goes straight into `wall_slide.png` now, no frame in between.
 
-**Licence:** free (name-your-own-price). Commercial use allowed, no attribution
-required, redistribution of the assets themselves not allowed.
+**Licence:** ours (AI/in-house) — nothing the game loads here carries
+third-party terms. The MonoPixelArt pack it replaced was free
+(name-your-own-price), commercial use allowed, no attribution required, but did
+not permit redistributing its assets. That only matters for the three leftover
+strips still in the folder, not for anything on screen.
 
 > The character sits **off-centre** in its frame — occupying x[37..56] with 39 px
 > of padding on the wall side. `RUNNER.artCenterX` / `artEdgeX` in
@@ -111,6 +113,11 @@ runner's height).
 but must be replaced with the real sponsor's approved creative before any public
 release.
 
+> **`banner_sponsor.png` is not currently drawn.** Sponsored milestones are
+> switched off in `MilestoneManager.spawn()` (`sponsored` is hardcoded to
+> `false`), so every level shows `banner_level.png` instead. The sponsored file
+> still loads and still ships.
+
 > A sponsor swap now means shipping two PNGs - this banner and the power-up
 > icon. There is no text-based swap any more; nothing renders sponsor copy.
 
@@ -124,8 +131,8 @@ Loaded at native size, no resampling.
 
 | File | Size | Used for |
 |---|---|---|
-| `button-small.png` | 244 × 80 | title screen - PLAY and QUIT share this one |
-| `button-large.png` | 334 × 112 | result screen - RUN AGAIN |
+| `button-large.png` | 334 × 112 | **every button** — PLAY, QUIT and RUN AGAIN |
+| `button-small.png` | 244 × 80 | nothing. Still loaded by `PreloadScene.js`, but no scene draws it since the title screen moved to `button-large` |
 
 The game draws only the label text on top (`BUTTON_TEXT` in
 [`art/UiPanels.js`](src/art/UiPanels.js)); everything else is baked into the
@@ -161,6 +168,10 @@ though the drawing code itself is gone.
 |---|---|---|---|
 | `coin_spin.png` | 5700 × 570 | 10 of 570 × 570 | the coin itself, looping at 12 fps |
 
+The ten individual source frames it was packed from are still in
+`pickups/coin/Gold_21…30.png` and are **not** loaded — see
+[Unused files still in the tree](#unused-files-still-in-the-tree).
+
 Coin displays at 60 × 60. Frame 0 also serves as the static coin icon in the
 HUD and on the result screen.
 
@@ -193,13 +204,20 @@ Both **32 × 32**, displayed at **88 × 88**.
 
 ## Menus and screens
 
-`public/assets/background/` — **drawn in-house.** Both 853 × 1844 (~19.5:9),
-cover-scaled and top-anchored so the logo is never cropped.
+`public/assets/background/` — **drawn in-house.** Both are cover-scaled and
+top-anchored so the logo is never cropped.
 
-| File | Used for |
-|---|---|
-| `image.png` | title screen — carries the ALLEY PARKOUR logo |
-| `gameover.png` | game-over screen — carries the GAME OVER headline and an empty panel the score is placed into |
+| File | Size | Used for |
+|---|---|---|
+| `image.png` | 941 × 1672 (16:9) | title screen — carries the ALLEY PARKOUR logo |
+| `gameover.png` | 853 × 1844 (~19.5:9) | game-over screen — carries the GAME OVER headline and an empty panel the score is placed into |
+
+> The game-over screen places its numbers by mapping **artwork** coordinates
+> through the same cover-scale transform as the background (`_result()` in
+> `MenuScene.js`), because the crop differs on every aspect ratio. Those
+> coordinates are in `gameover.png`'s 853 × 1844 space — **re-derive them if that
+> file is ever re-exported at a different size.** `image.png` needs no such
+> mapping, which is why the two are allowed to differ.
 
 Buttons are generated (see above); the game-over screen draws no panel of its
 own because the artwork paints one.
@@ -212,9 +230,13 @@ own because the artwork paints one.
 
 ## Audio
 
-`public/assets/audio/` — every hook is in place; the game runs silently for
-anything missing and starts using a file the moment it lands. Filenames must
-match exactly.
+`public/assets/audio/` — all ten files are in place. Every play call checks the
+cache first, so the game runs silently for anything missing rather than breaking.
+Filenames must match exactly.
+
+Audio is the heaviest category on disk: `music_game.ogg` is 3.2 MB and
+`music_menu.ogg` 1.9 MB, ~5.1 MB of the 21 MB total. `sfx_click.mp3` is 251 KB,
+large for a UI click and worth re-encoding.
 
 ### Music — in place
 
@@ -244,21 +266,72 @@ if it's supplied in a non-mp3 container.
 | `sfx_click.mp3` | .mp3 | menu button | 0.50 |
 
 > Regular (non-sponsored) level-ups are intentionally silent — there is no
-> `sfx_level`. Only the sponsored milestone gets a stinger.
+> `sfx_level`. Only the sponsored milestone gets a stinger — so while
+> sponsored milestones are switched off, **`sfx_milestone.mp3` never plays**
+> and the music never ducks.
 
 **Licence:** free to use — [Pixabay](https://pixabay.com/sound-effects/), no
 attribution required, commercial use permitted.
 
 Volumes are in `SFX` at the top of [`AudioManager.js`](src/core/AudioManager.js).
 
+---
+
+## Unused files still in the tree
+
+`public/` is copied verbatim into the build by Vite, so **everything in it ships**
+— in the web bundle and in the APK — whether the game loads it or not. Nothing
+below is referenced by `PreloadScene.js`.
+
+| Group | Files | Size |
+|---|---|---|
+| Superseded originals, `*-old.png` | 17 | ~5.9 MB |
+| Intermediate working files, `*-raw*.png` | 5 | ~2.0 MB |
+| Individual coin frames, `pickups/coin/Gold_21…30.png` | 10 | ~0.4 MB |
+
+**32 files, ~8.3 MB of the 21 MB in `public/assets/`** — roughly 40% of the asset
+payload.
+
+Two reasons to delete them, in that order of weight:
+
+1. **Size.** Roughly 40% of the asset payload for no benefit. The biggest single
+   offenders are `background/image-old.png` (2.5 MB),
+   `background/gameover-old.png` (2.4 MB) and `character/death-raw.png` (1.2 MB)
+   — all our own superseded art, no licence question attached to any of it.
+2. **Licence, minor.** Seven of the 32 files (**~18 KB in total**) are original
+   third-party pack frames rather than ours:
+
+   | File | Pack |
+   |---|---|
+   | `character/wall_slide-old.png`, `wall_jump-old.png`, `death-old.png` | MonoPixelArt, on the 96 × 64 grid |
+   | `background/city/layer2-old.png` … `layer5-old.png` | CraftPix |
+
+   Both packs allow commercial use but not redistribution of the assets
+   themselves, and a public build technically redistributes whatever sits in
+   `public/`. Nothing loads them, so this is a loose end to tidy, not a blocker.
+
+`ui/button-small.png` is a separate case: still loaded, just never drawn.
+
+---
+
 ## Licence summary
 
 | Source | Commercial | Attribution | Status |
 |---|---|---|---|
-| MonoPixelArt character | ✅ | not required | clear |
-| CraftPix city | ✅ | not required | clear |
-| Shiezy coin pack | ❓ | ❓ | check pack terms |
-| Obstacles, power-ups, banners, screens, wall | ✅ | — | ours |
+| Character, city, coin, obstacles, power-ups, banners, buttons, screens | ✅ | — | ours (AI/in-house) |
+| Generated in code (wall, sky, HUD panel and chip, speaker icons) | ✅ | — | ours |
 | Pixabay sound effects | ✅ | not required | clear |
 | Music (`music_menu`, `music_game`), CC0 | ✅ | not required | clear |
-| Coca-Cola branding | ❌ | — | **must be replaced** |
+| MonoPixelArt / CraftPix / Shiezy / GUI Pro kit | — | — | replaced and unloaded; 7 leftover files (~18 KB) still in `public/` |
+| Coca-Cola branding on `banner_sponsor.png` | ❌ | — | **must be replaced before release** |
+
+**Everything the game loads is either ours or free for commercial use with no
+attribution required.** The four third-party packs above were each used at some
+point and have each been fully replaced; none of them is loaded any more, so
+none of their terms applies to anything on screen. Two of them still have a
+handful of unused files in `public/` — see
+[Unused files still in the tree](#unused-files-still-in-the-tree).
+
+The one real blocker is the **Coca-Cola branding baked into
+`banner_sponsor.png`**, and that is a trademark question rather than a licensing
+one.

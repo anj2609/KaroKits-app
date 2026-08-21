@@ -3,7 +3,8 @@
 An endless one-tap descent down a city alley. Tap and the runner flips to the
 opposite wall; miss a wall-mounted hazard and the run ends. Score is depth.
 
-Phaser 3 + Vite. Portrait, built for web first with a Capacitor wrap to follow.
+Phaser 3 + Vite. Portrait, web-first, with a Capacitor Android wrapper in the
+repo.
 
 ```bash
 npm install
@@ -16,7 +17,8 @@ npm run build
 ```
 
 `?every=2` on the URL makes sponsored milestones more frequent, for previewing
-the ad beat without waiting.
+the ad beat without waiting. It has no visible effect right now — sponsored
+milestones are switched off in code; see [The ad layer](#the-ad-layer).
 
 ---
 
@@ -52,7 +54,8 @@ you and nothing is destroyed behind you.
 Scrolling changes `tilePositionY`, sliding the texture inside a stationary frame.
 One 96×256 texture, forever.
 
-**The backdrop never moves.** Five static city layers. It's meant to be distant,
+**The backdrop never moves.** Four static city layers over a generated sky
+gradient. It's meant to be distant,
 and distant things don't rush past. Its only motion is a slight horizontal slide
 as you switch walls — nearer layers further — so the game's single input drives
 the parallax.
@@ -128,7 +131,7 @@ pair gap was undodgeable at every single stage.
 
 ## Where everything lives
 
-22 files, ~2,250 lines.
+24 files, ~2,680 lines.
 
 ### `src/config/` — the tuning knobs
 
@@ -164,13 +167,16 @@ Pure data, no logic. **Change gameplay here first.**
 | `ObstacleSpawner.js` | Depth-based spawning with the physics-derived fairness floor |
 | `PickupSpawner.js` | Weighted spawner that retries to avoid landing inside an obstacle |
 | `DifficultyManager.js` | Reads the stage table on level-up, pushes numbers into runner and spawners |
-| `MilestoneManager.js` | Spawns banners; fires the slow-mo when a banner **comes into view** |
+| `MilestoneManager.js` | Spawns banners; would fire the slow-mo when a banner **comes into view** — currently dormant, see [The ad layer](#the-ad-layer) |
 
 ### `src/art/`
 
-Textures generated in code, because each must be an exact size or tile forever:
-the alley wall, the HUD panel and badge, the menu buttons. No placeholder art
-remains anywhere in the project.
+Textures generated in code, because each must be an exact size, must tile
+forever, or has no fine detail to lose at any scale: the alley wall, the sky
+gradient, the HUD panel and badge, the mute speaker icons. The menu buttons used
+to be generated here and are authored PNGs now — `UiPanels.js` keeps the
+reasoning behind their look in comment form. No placeholder art remains anywhere
+in the project.
 
 ### `src/scenes/`
 
@@ -218,13 +224,23 @@ Bars in a desktop browser are expected — that's the window shape, not the phon
 Two passive layers, neither of which interrupts the loop.
 
 **Milestone banners** are rigged across the alley and scroll past like everything
-else. Every 4th level is sponsored: the shared TimeScale eases to 35% for 1.5s so
-the branded banner is actually read, then ramps back. Never a hard pause — it
-doubles as a breather in the difficulty curve. The slow-mo triggers when the
-banner **enters view**, not when the level counter ticks over; those are different
-moments, and slowing the world before the player can see why just reads as lag.
+else. One per level, always on.
 
-**A branded power-up.** The Shield is always drawn as the sponsor's product.
+**Sponsored milestones are currently switched off.** `MilestoneManager.spawn()`
+hardcodes `sponsored = false`, so every level gets the plain banner and the
+slow-mo never fires. The path is dormant, not deleted — swap that line back to
+`isSponsoredLevel(level)` to re-enable it. Nothing else needs to change: a banner
+with `sponsored === false` already makes `update()` skip the slow-mo.
+
+When it is on, every 4th level is sponsored: a bigger banner, and the shared
+TimeScale eases to 35% for 1.5s so the branded art is actually read, then ramps
+back. Never a hard pause — it doubles as a breather in the difficulty curve. The
+slow-mo triggers when the banner **enters view**, not when the level counter ticks
+over; those are different moments, and slowing the world before the player can
+see why just reads as lag.
+
+**A branded power-up.** The Shield is always drawn as the sponsor's product. This
+half is live.
 
 A sponsor swap means shipping two PNGs — the banner and the power-up icon — not
 editing a string. That's how real ad creative usually works, but it does mean a
@@ -235,26 +251,38 @@ future remote-config integration serves asset URLs rather than text.
 ## Status
 
 **Working:** the full loop, nine difficulty stages, Shield and Magnet, coins with
-spin and collect animations, level banners, the sponsored slow-mo, title and
-game-over screens, best score persisted to `localStorage` (guarded — it throws in
-Safari private mode and in sandboxed ad iframes, exactly where a playable ad
-runs).
+a looping spin, level banners, title and game-over screens, a mute toggle, and
+best score persisted to `localStorage` (guarded — it throws in Safari private
+mode and in sandboxed ad iframes, exactly where a playable ad runs).
 
-**Audio:** the system is built and every event is wired — music per screen,
-nine effects, a mute toggle persisted to `localStorage`, and effects pitched by
-the shared TimeScale so they sag during the sponsored slow-mo. **No sound files
-have been added yet**, so the game is currently silent; it starts using them the
-moment they land in `public/assets/audio/`. See ASSETS.md for the filename list.
+**Audio:** built, wired, and every file is in place — music per screen, eight
+effects, a mute toggle persisted to `localStorage`, music ducking under the
+milestone stinger, and effects pitched by the shared TimeScale so they sag during
+a slow-mo. Every play call checks the cache first, so a missing file makes the
+game silent rather than broken.
 
-**Not built yet:** pause, settings, anything that spends the
-coins, a real ad SDK, and the Capacitor wrap. Flying obstacles and combat are
-deliberately out of scope for v1.
+**Android:** a Capacitor wrapper is in the repo — `android/` and
+`capacitor.config.json`, serving `dist`.
+
+**Switched off:** sponsored milestones and the slow-mo they trigger. Dormant in
+`MilestoneManager`, see [The ad layer](#the-ad-layer).
+
+**Not built yet:** pause, settings, anything that spends the coins, and a real ad
+SDK. Flying obstacles and combat are deliberately out of scope for v1.
 
 **Known rough edges:** vertical sprite alignment isn't pinned the way horizontal
 is — the character's frames vary too much on that axis for a single offset. The
 difficulty table past the early stages is reasoned from physics rather than
-playtested. QUIT can only work once wrapped natively; a browser tab can't close
-itself.
+playtested. QUIT falls back to a "close this tab" note in a browser; it only
+truly exits in the Capacitor build.
+
+**Blocking a public release:** one thing — the sponsored banner still carries
+Coca-Cola branding. Everything the game actually loads is either ours or free
+for commercial use with no attribution required.
+
+**Housekeeping:** `public/assets/` still ships ~8.3 MB of superseded working
+files that nothing loads, almost all of it our own replaced art. Both are
+detailed in [ASSETS.md](ASSETS.md).
 
 See [ASSETS.md](ASSETS.md) for every asset, its source, and its licence — including
 two items that need resolving before any public release.
