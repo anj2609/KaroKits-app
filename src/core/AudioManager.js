@@ -123,6 +123,47 @@ class AudioManager {
     this.musicKey = null;
   }
 
+  /* --------------------------------------------------------------
+     App backgrounded / foregrounded.
+
+     Phaser already handles this for the game LOOP: its VisibilityHandler
+     listens on `visibilitychange` and pauses the loop, which is why the
+     run itself freezes when the app is minimised.
+
+     Audio is a different code path. The Sound Manager's `pauseOnBlur`
+     hangs off the game's BLUR event, which comes from `window.onblur` -
+     and an Android WebView going to the background fires
+     `visibilitychange` WITHOUT firing `window.blur`. So on a phone the
+     loop paused and the music kept playing over the home screen until
+     the app was swiped out of recents.
+
+     Hence this, driven from `visibilitychange` in main.js rather than
+     relying on blur.
+
+     Resume is gated on `muted` on purpose: `resumeAll()` would restart
+     every sound Phaser has paused, including the music that toggleMute()
+     deliberately paused, so an unconditional resume would un-mute the
+     game every time it came back to the foreground.
+     -------------------------------------------------------------- */
+  setSuspended(suspended) {
+    if (!this.sound) return;
+
+    if (suspended) {
+      this.sound.pauseAll();
+      return;
+    }
+
+    if (this.muted) return;
+
+    /* Web Audio suspends its own context on some Android builds; sounds
+       resumed while the context is still suspended stay silent. Canvas
+       audio has no context at all, hence the guard. */
+    const ctx = this.sound.context;
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+
+    this.sound.resumeAll();
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     this._saveMuted(this.muted);

@@ -102,10 +102,17 @@ export default class MenuScene extends Phaser.Scene {
       BUTTON_TEXT, () => this._quit(), btnX, '40px');
   }
 
-  /* Quitting only genuinely works once this is wrapped with Capacitor -
-     a browser tab cannot close itself unless script opened it. Try the
-     native exit, fall back to window.close(), and if the browser refuses
-     say so rather than leaving a dead button. */
+  /* Quitting only genuinely works in the native build - a browser tab
+     cannot close itself unless script opened it. Try the native exit,
+     fall back to window.close(), and if the browser refuses say so rather
+     than leaving a dead button.
+
+     `exitApp` comes from `@capacitor/app`, which must be INSTALLED for
+     this to do anything: the bridge only exposes plugins listed in
+     capacitor.plugins.json, and that file is generated from the installed
+     packages by `npx cap sync`. Before the plugin was added this whole
+     branch was dead even inside the APK, and QUIT fell through to the
+     browser path and showed the "close this tab" note on a phone. */
   _quit() {
     const cap = window.Capacitor;
     if (cap && cap.Plugins && cap.Plugins.App) {
