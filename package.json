@@ -19,6 +19,7 @@
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "vite": "^8.2.1"
   }
 }
