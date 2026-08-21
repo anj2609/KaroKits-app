@@ -183,12 +183,25 @@ its `coin_collect` animation were removed outright, not replaced.)
 
 ### Power-ups — drawn in-house
 
-Both **32 × 32**, displayed at **88 × 88**.
+Displayed at **88 × 88** in the world and **50 × 50** in the HUD badge — both
+downscales, which is the whole point.
 
-| File | Used for |
-|---|---|
-| `energy.png` | Shield — absorbs one wall hit. Always drawn as the sponsor's product; there is no generic shield art |
-| `magnet.png` | Magnet — pulls coins for 6s |
+| File | Size | Used for |
+|---|---|---|
+| `energy.png` | 256 × 256 | Shield — absorbs one wall hit. Always drawn as the sponsor's product; there is no generic shield art |
+| `magnet.png` | 768 × 768 | Magnet — pulls coins for 6s |
+
+These were both **32 × 32** until they were re-authored, and were the only
+upscaled art anywhere in the game. It looked far worse on a phone than the
+2.75× on paper suggests: the canvas is a logical 720 wide and `Phaser.Scale.FIT`
+scales it by another 1.5× on a 1080-wide handset and 2× on a 1440-wide one, so a
+32px source was being blown up roughly 5× and read as badly blurred.
+
+> Keep any replacement **at or above 256 × 256**. Same rule as the character art
+> (see `RUNNER.animScale` in [`GameConfig.js`](src/config/GameConfig.js)): a
+> large source scaled down a little looks crisp, a small source scaled up never
+> does, whatever the filter mode. The game renders with Phaser's default
+> `antialias: true`, so an upscale is interpolated rather than blocky.
 
 **Licence:** ours.
 
