@@ -277,12 +277,12 @@ playtested. QUIT falls back to a "close this tab" note in a browser; it only
 truly exits in the Capacitor build.
 
 **Blocking a public release:** one thing — the sponsored banner still carries
-Coca-Cola branding. Everything the game actually loads is either ours or free
-for commercial use with no attribution required.
+Coca-Cola branding. Everything the game loads is either ours or free for
+commercial use with no attribution required.
 
-**Housekeeping:** `public/assets/` still ships ~8.3 MB of superseded working
-files that nothing loads, almost all of it our own replaced art. Both are
-detailed in [ASSETS.md](ASSETS.md).
+`public/assets/` was trimmed to exactly the 30 files the game loads — 33
+superseded and intermediate files removed, ~21 MB down to ~12.9 MB. See
+[ASSETS.md](ASSETS.md).
 
 See [ASSETS.md](ASSETS.md) for every asset, its source, and its licence — including
 two items that need resolving before any public release.

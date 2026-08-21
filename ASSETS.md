@@ -21,9 +21,8 @@ the pack's old fixed 96×64 grid.
 | `fall.png` | 440 × 224 | 4 | mid-arc, crossing the alley |
 | `death.png` | 4320 × 310 | 9 | run over — stumble, buckle, collapse flat |
 
-All new art now; the MonoPixelArt pack is no longer used anywhere. Three of its
-strips are still sitting unused in the folder — see
-[Unused files still in the tree](#unused-files-still-in-the-tree).
+All new art now; the MonoPixelArt pack is no longer used anywhere, and its
+leftover strips have been deleted from the tree.
 
 Each animation is scaled to land on a comparable on-screen size (roughly
 matching the old pack's ~52 × 146 px) via its own entry in `RUNNER.animScale`,
@@ -33,11 +32,10 @@ shared multiplier would either blur the small ones or blow up the large ones.
 `wall_stick.png` (a landing transition) was tried and removed — arriving at a
 wall goes straight into `wall_slide.png` now, no frame in between.
 
-**Licence:** ours (AI/in-house) — nothing the game loads here carries
-third-party terms. The MonoPixelArt pack it replaced was free
+**Licence:** ours (AI/in-house). The MonoPixelArt pack it replaced was free
 (name-your-own-price), commercial use allowed, no attribution required, but did
-not permit redistributing its assets. That only matters for the three leftover
-strips still in the folder, not for anything on screen.
+not permit redistributing its assets — so its original frames were deleted
+rather than left sitting unused in `public/`. Nothing of it remains.
 
 > The character sits **off-centre** in its frame — occupying x[37..56] with 39 px
 > of padding on the wall side. `RUNNER.artCenterX` / `artEdgeX` in
@@ -132,7 +130,9 @@ Loaded at native size, no resampling.
 | File | Size | Used for |
 |---|---|---|
 | `button-large.png` | 334 × 112 | **every button** — PLAY, QUIT and RUN AGAIN |
-| `button-small.png` | 244 × 80 | nothing. Still loaded by `PreloadScene.js`, but no scene draws it since the title screen moved to `button-large` |
+
+`button-small.png` (244 × 80) used to serve the title screen and was deleted once
+every button moved to `button-large`.
 
 The game draws only the label text on top (`BUTTON_TEXT` in
 [`art/UiPanels.js`](src/art/UiPanels.js)); everything else is baked into the
@@ -167,10 +167,6 @@ though the drawing code itself is gone.
 | File | Size | Frames | Used for |
 |---|---|---|---|
 | `coin_spin.png` | 5700 × 570 | 10 of 570 × 570 | the coin itself, looping at 12 fps |
-
-The ten individual source frames it was packed from are still in
-`pickups/coin/Gold_21…30.png` and are **not** loaded — see
-[Unused files still in the tree](#unused-files-still-in-the-tree).
 
 Coin displays at 60 × 60. Frame 0 also serves as the static coin icon in the
 HUD and on the result screen.
@@ -290,40 +286,26 @@ Volumes are in `SFX` at the top of [`AudioManager.js`](src/core/AudioManager.js)
 
 ---
 
-## Unused files still in the tree
+## Keeping `public/` clean
 
 `public/` is copied verbatim into the build by Vite, so **everything in it ships**
-— in the web bundle and in the APK — whether the game loads it or not. Nothing
-below is referenced by `PreloadScene.js`.
+— in the web bundle and in the APK — whether the game loads it or not.
 
-| Group | Files | Size |
-|---|---|---|
-| Superseded originals, `*-old.png` | 17 | ~5.9 MB |
-| Intermediate working files, `*-raw*.png` | 5 | ~2.0 MB |
-| Individual coin frames, `pickups/coin/Gold_21…30.png` | 10 | ~0.4 MB |
+As of the cleanup it holds **exactly the 30 files `PreloadScene.js` loads**:
+nothing missing, nothing spare. 33 superseded and intermediate files were
+deleted, taking `public/assets/` from ~21 MB to ~12.9 MB.
 
-**32 files, ~8.3 MB of the 21 MB in `public/assets/`** — roughly 40% of the asset
-payload.
+Two of those groups mattered for more than size. `character/wall_slide-old.png`,
+`wall_jump-old.png` and `death-old.png` were the original MonoPixelArt frames,
+and `background/city/layer2-old.png` … `layer5-old.png` the original CraftPix
+ones. Both packs allow commercial use but **not** redistribution of the assets
+themselves, and shipping them inside a public build counts as redistribution
+even when nothing loads them.
 
-Two reasons to delete them, in that order of weight:
-
-1. **Size.** Roughly 40% of the asset payload for no benefit. The biggest single
-   offenders are `background/image-old.png` (2.5 MB),
-   `background/gameover-old.png` (2.4 MB) and `character/death-raw.png` (1.2 MB)
-   — all our own superseded art, no licence question attached to any of it.
-2. **Licence, minor.** Seven of the 32 files (**~18 KB in total**) are original
-   third-party pack frames rather than ours:
-
-   | File | Pack |
-   |---|---|
-   | `character/wall_slide-old.png`, `wall_jump-old.png`, `death-old.png` | MonoPixelArt, on the 96 × 64 grid |
-   | `background/city/layer2-old.png` … `layer5-old.png` | CraftPix |
-
-   Both packs allow commercial use but not redistribution of the assets
-   themselves, and a public build technically redistributes whatever sits in
-   `public/`. Nothing loads them, so this is a loose end to tidy, not a blocker.
-
-`ui/button-small.png` is a separate case: still loaded, just never drawn.
+> Keep it this way. If you supersede an asset, delete the old one in the same
+> commit rather than renaming it `-old` — git history is the backup, not
+> `public/`. The check is quick: every file here should appear in
+> `PreloadScene.js`.
 
 ---
 
@@ -335,15 +317,14 @@ Two reasons to delete them, in that order of weight:
 | Generated in code (wall, sky, HUD panel and chip, speaker icons) | ✅ | — | ours |
 | Pixabay sound effects | ✅ | not required | clear |
 | Music (`music_menu`, `music_game`), CC0 | ✅ | not required | clear |
-| MonoPixelArt / CraftPix / Shiezy / GUI Pro kit | — | — | replaced and unloaded; 7 leftover files (~18 KB) still in `public/` |
+| MonoPixelArt / CraftPix / Shiezy / GUI Pro kit | — | — | replaced, unloaded, and deleted from the tree |
 | Coca-Cola branding on `banner_sponsor.png` | ❌ | — | **must be replaced before release** |
 
 **Everything the game loads is either ours or free for commercial use with no
 attribution required.** The four third-party packs above were each used at some
-point and have each been fully replaced; none of them is loaded any more, so
-none of their terms applies to anything on screen. Two of them still have a
-handful of unused files in `public/` — see
-[Unused files still in the tree](#unused-files-still-in-the-tree).
+point and have each been fully replaced. None is loaded, and as of the cleanup
+none has any file left in the tree either — see
+[Keeping `public/` clean](#keeping-public-clean).
 
 The one real blocker is the **Coca-Cola branding baked into
 `banner_sponsor.png`**, and that is a trademark question rather than a licensing

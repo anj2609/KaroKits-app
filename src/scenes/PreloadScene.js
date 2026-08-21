@@ -78,7 +78,7 @@ export default class PreloadScene extends Phaser.Scene {
     this.load.image('title_bg', 'assets/background/image.png');
     this.load.image('gameover_bg', 'assets/background/gameover.png');
 
-    for (const k of ['banner_level', 'banner_sponsor', 'button-small', 'button-large']) {
+    for (const k of ['banner_level', 'banner_sponsor', 'button-large']) {
       this.load.image(`ui_${k}`, `assets/ui/${k}.png`);
     }
     /* Audio is optional by design - AudioManager checks the cache before
