@@ -1,28 +1,36 @@
 import Phaser from 'phaser';
 import { W, H, currentAspect, designAspect } from './config/GameConfig.js';
 import Audio from './core/AudioManager.js';
+import { boot as bootRemoteAssets } from './core/RemoteAssets.js';
 import PreloadScene from './scenes/PreloadScene.js';
 import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 
-new Phaser.Game({
-  type: Phaser.AUTO,
-  width: W,
-  height: H,
-  backgroundColor: '#11151f',
-  parent: 'game',
-  /* FIT scales the logical canvas to the screen preserving aspect. Since
-     H is derived from the device's own aspect ratio, the fit is near-exact
-     and the letterbox bars are effectively zero on a phone. */
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-  },
-  /* No Arcade Physics on purpose - all movement is integrated against
-     the single shared TimeScale so the sponsored slow-mo cannot desync
-     the runner from the world. See src/core/TimeScale.js. */
-  scene: [PreloadScene, MenuScene, GameScene, HudScene],
+/* Resolve any dashboard-managed banner/power-up art BEFORE the game
+   exists at all - PreloadScene.preload() reads the result synchronously,
+   so it must already be settled by the time Phaser calls it. Bounded by
+   RemoteAssets' own fetch timeout, so a dead backend costs a few seconds
+   of blank screen at worst, never a hang. */
+bootRemoteAssets().then(() => {
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    width: W,
+    height: H,
+    backgroundColor: '#11151f',
+    parent: 'game',
+    /* FIT scales the logical canvas to the screen preserving aspect. Since
+       H is derived from the device's own aspect ratio, the fit is near-exact
+       and the letterbox bars are effectively zero on a phone. */
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
+    /* No Arcade Physics on purpose - all movement is integrated against
+       the single shared TimeScale so the sponsored slow-mo cannot desync
+       the runner from the world. See src/core/TimeScale.js. */
+    scene: [PreloadScene, MenuScene, GameScene, HudScene],
+  });
 });
 
 /* ---------------------------------------------------------------------

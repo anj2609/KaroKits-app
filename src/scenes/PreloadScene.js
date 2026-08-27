@@ -18,6 +18,7 @@ import { SPONSOR } from '../config/SponsorConfig.js';
 import { ShieldPickup } from '../entities/Pickup.js';
 import { makeWallTexture } from '../art/WallTexture.js';
 import { OBSTACLE_KINDS } from '../entities/Obstacle.js';
+import { remoteAssets } from '../core/RemoteAssets.js';
 
 const COIN_SPIN_CELL = { frameWidth: 570, frameHeight: 570 };
 
@@ -78,8 +79,13 @@ export default class PreloadScene extends Phaser.Scene {
     this.load.image('title_bg', 'assets/background/image.png');
     this.load.image('gameover_bg', 'assets/background/gameover.png');
 
+    /* banner_level and banner_sponsor are dashboard-managed: if
+       RemoteAssets resolved an active upload for either slot, load that
+       URL instead of the bundled PNG. button-large has no dashboard
+       slot and always loads locally. */
     for (const k of ['banner_level', 'banner_sponsor', 'button-large']) {
-      this.load.image(`ui_${k}`, `assets/ui/${k}.png`);
+      const key = `ui_${k}`;
+      this.load.image(key, remoteAssets[key] || `assets/ui/${k}.png`);
     }
     /* Audio is optional by design - AudioManager checks the cache before
        every play, so missing files make the game silent rather than
@@ -100,7 +106,8 @@ export default class PreloadScene extends Phaser.Scene {
     }
 
     /* Pickups live in their own folder because they are IN-WORLD art
-       rather than UI, and match the game's pixel style. */
+       rather than UI, and match the game's pixel style. Power-up icons
+       are not dashboard-managed (yet) - both always load locally. */
     this.load.spritesheet('coin_spin', 'assets/pickups/coin_spin.png', COIN_SPIN_CELL);
     for (const k of ['magnet', 'energy']) {
       this.load.image(`icon_${k}`, `assets/pickups/${k}.png`);
