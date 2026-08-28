@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- usesCleartextTraffic is for LOCAL TESTING ONLY. The dev backend is plain
+         http on a LAN address, and Android 9+ blocks cleartext silently - the
+         fetch fails with no visible error, so the game just falls back to its
+         bundled art and looks like the feature never worked. Remove this once
+         the backend is deployed behind HTTPS. -->
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/AppTheme">
 
         <activity
