@@ -19,10 +19,17 @@ const API_BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ASSET_API_BASE_URL)
   || 'http://localhost:5000/api';
 
-/* One category holds every Alley Parkour ad asset, so it can be listed
-   without pulling in the candy game's assets. Which SLOT a given asset
-   fills is read off its tags - see the table below. */
-const CATEGORY = 'alley_banner';
+/* Our slug in the platform's games registry. Scoping by game is what lets
+   the category below be a plain word: before the registry existed every
+   game shared one namespace, so this asked for category 'alley_banner' -
+   a globally unique string standing in for the game scoping that was
+   missing. Register with POST /api/games if the backend does not know it. */
+const GAME = 'alley-parkour';
+
+/* Narrows to this game's banners, so a request does not pull back its
+   pickups or UI art too. Which SLOT a given banner fills is read off its
+   tags - see the table below. */
+const CATEGORY = 'banner';
 
 /* Texture key -> tag that identifies it. Whichever active asset in
    CATEGORY carries this tag wins (newest first, per the API's default
@@ -96,7 +103,10 @@ export const remoteAssetIds = {};
     actually matched an active, tagged asset. Never throws. */
 export async function resolveRemoteAssets() {
   try {
-    const url = `${API_BASE_URL}/assets?category=${encodeURIComponent(CATEGORY)}&active=true&limit=50`;
+    const url = `${API_BASE_URL}/assets`
+      + `?game=${encodeURIComponent(GAME)}`
+      + `&category=${encodeURIComponent(CATEGORY)}`
+      + `&active=true&limit=50`;
     const res = await fetchWithTimeout(url, FETCH_TIMEOUT_MS);
     if (!res.ok) return {};
 
