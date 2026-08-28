@@ -16,6 +16,8 @@
    ===================================================================== */
 
 import { WALL, BANNER } from '../config/GameConfig.js';
+import { remoteAssetIds } from '../core/RemoteAssets.js';
+import * as Telemetry from '../core/Telemetry.js';
 
 
 export default class LevelBanner {
@@ -26,10 +28,12 @@ export default class LevelBanner {
     const spec = sponsored ? BANNER.sponsored : BANNER.regular;
     const cx = WALL.leftInner + BANNER.clothW / 2;
 
+    this._textureKey = sponsored ? 'ui_banner_sponsor' : 'ui_banner_level';
+
     this.container = scene.add.container(cx, 0).setDepth(20);
 
     this.container.add(
-      scene.add.image(0, 0, sponsored ? 'ui_banner_sponsor' : 'ui_banner_level')
+      scene.add.image(0, 0, this._textureKey)
         .setDisplaySize(BANNER.clothW, spec.h),
     );
 
@@ -73,12 +77,29 @@ export default class LevelBanner {
 
     if (!this.seen && this.y + this.halfH < viewH) {
       this.seen = true;
+      /* Same moment that fires the sponsored slow-mo: the banner is now
+         fully on screen. Reported only for dashboard-managed art - a
+         bundled png has no asset id and nothing to report against. */
+      const assetId = remoteAssetIds[this._textureKey];
+      if (assetId) {
+        this._impressionAssetId = assetId;
+        Telemetry.startImpression(assetId, {
+          meta: { sponsored: this.sponsored },
+        });
+      }
       return true;
     }
     return false;
   }
 
   destroy() {
+    /* Closes the on-screen window opened in update(). Safe to call for a
+       banner that never opened one, and safe if the start request has not
+       come back yet - Telemetry holds it until the id arrives. */
+    if (this._impressionAssetId) {
+      Telemetry.endImpression(this._impressionAssetId);
+      this._impressionAssetId = null;
+    }
     this.dead = true;
     this.container.destroy();
   }

@@ -86,6 +86,12 @@ function verifyImage(url, ms) {
    finished before `new Phaser.Game(...)` ever runs - see main.js. */
 export const remoteAssets = {};
 
+/* Texture key -> the asset's id on the platform, for the slots that
+   resolved. Impressions are reported against an asset id, and a bundled
+   png has none - so a key missing here is exactly the case where there is
+   nothing to report. See Telemetry.js. */
+export const remoteAssetIds = {};
+
 /** Resolves to { [textureKey]: url }, containing only the slots that
     actually matched an active, tagged asset. Never throws. */
 export async function resolveRemoteAssets() {
@@ -101,7 +107,7 @@ export async function resolveRemoteAssets() {
     const candidates = [];
     for (const [textureKey, slotTag] of Object.entries(SLOTS)) {
       const match = assets.find((a) => Array.isArray(a.tags) && a.tags.includes(slotTag));
-      if (match?.url) candidates.push([textureKey, match.url]);
+      if (match?.url) candidates.push([textureKey, match.url, match.id]);
     }
 
     /* Verified in parallel so the checks cost one round trip, not one each. */
@@ -110,9 +116,16 @@ export async function resolveRemoteAssets() {
     );
 
     const resolved = {};
-    candidates.forEach(([textureKey, url], i) => {
-      if (checks[i]) resolved[textureKey] = url;
-      else console.warn(`[RemoteAssets] ${textureKey}: unusable image, keeping local art -`, url);
+    candidates.forEach(([textureKey, url, id], i) => {
+      if (checks[i]) {
+        resolved[textureKey] = url;
+        /* Only recorded for art that passed verification - a slot falling
+           back to its bundled png must not report impressions against an
+           asset the player never actually saw. */
+        if (id) remoteAssetIds[textureKey] = id;
+      } else {
+        console.warn(`[RemoteAssets] ${textureKey}: unusable image, keeping local art -`, url);
+      }
     });
     return resolved;
   } catch (err) {

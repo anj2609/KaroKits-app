@@ -16,6 +16,7 @@ import { RUNNER, PICKUP } from '../config/GameConfig.js';
 import TimeScale from '../core/TimeScale.js';
 import GameSession from '../core/GameSession.js';
 import Audio from '../core/AudioManager.js';
+import * as Telemetry from '../core/Telemetry.js';
 import Runner from '../entities/Runner.js';
 import AlleyScroller from '../systems/AlleyScroller.js';
 import ObstacleSpawner from '../systems/ObstacleSpawner.js';
@@ -33,6 +34,11 @@ export default class GameScene extends Phaser.Scene {
     GameSession.reset();
     Audio.attach(this);
     Audio.playMusic('music_game');
+
+    /* Not awaited - the run starts now regardless. Anything reported
+       before the session id lands is dropped rather than queued, which
+       for a banner one level in is not a real loss. */
+    Telemetry.startSession();
 
     this.alley = new AlleyScroller(this);
     this.runner = new Runner(this);
@@ -118,6 +124,11 @@ export default class GameScene extends Phaser.Scene {
       this.scene.start('Menu', { showResult: true });
     });
     GameSession.end();
+
+    /* Closes any banner still on screen before ending the session, so a
+       run that dies mid-banner does not leave an impression open with a
+       null duration. */
+    Telemetry.endSession();
   }
 
   /* --- pickup callbacks --- */
