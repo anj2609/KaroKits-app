@@ -41,7 +41,13 @@ async function fetchWithTimeout(url, ms) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { signal: controller.signal });
+    /* no-store, not the default: this list IS the live config, so a cached
+       copy means a dashboard change never reaches the player - and that
+       failure is invisible, since resolving nothing just falls back to the
+       bundled art. Precautionary rather than a fix for an observed bug: the
+       endpoint sends an ETag but no Cache-Control, which leaves it in the
+       heuristic-caching case where client behaviour is undefined. */
+    return await fetch(url, { signal: controller.signal, cache: 'no-store' });
   } finally {
     clearTimeout(timer);
   }
