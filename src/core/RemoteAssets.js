@@ -36,6 +36,7 @@ const SLOTS = {
 };
 
 const FETCH_TIMEOUT_MS = 3000;
+const VERIFY_TIMEOUT_MS = 3000;
 
 async function fetchWithTimeout(url, ms) {
   const controller = new AbortController();
@@ -51,6 +52,33 @@ async function fetchWithTimeout(url, ms) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* Decode a candidate before handing it to Phaser.
+
+   PreloadScene picks EITHER the remote url OR the bundled png - it cannot
+   queue both - so a url that resolves but then 404s or is not a valid image
+   leaves that slot with no texture at all, and Phaser draws __MISSING.
+   The local art covers "no instruction"; this covers "the instruction was
+   broken", which is the case a stale database row produces.
+
+   Per-asset on purpose: one bad upload drops one slot back to its bundled
+   art rather than discarding every override. The browser caches the decode,
+   so Phaser's later load of the same url is served from cache. */
+function verifyImage(url, ms) {
+  return new Promise((resolve) => {
+    if (typeof Image === 'undefined') return resolve(true);   // non-browser: skip
+    const img = new Image();
+    const done = (ok) => {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => done(false), ms);
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
+    img.src = url;
+  });
 }
 
 /* Populated by boot() before the Phaser game is constructed. PreloadScene
@@ -70,11 +98,22 @@ export async function resolveRemoteAssets() {
     const assets = body?.data?.assets;
     if (!Array.isArray(assets)) return {};
 
-    const resolved = {};
+    const candidates = [];
     for (const [textureKey, slotTag] of Object.entries(SLOTS)) {
       const match = assets.find((a) => Array.isArray(a.tags) && a.tags.includes(slotTag));
-      if (match?.url) resolved[textureKey] = match.url;
+      if (match?.url) candidates.push([textureKey, match.url]);
     }
+
+    /* Verified in parallel so the checks cost one round trip, not one each. */
+    const checks = await Promise.all(
+      candidates.map(([, url]) => verifyImage(url, VERIFY_TIMEOUT_MS)),
+    );
+
+    const resolved = {};
+    candidates.forEach(([textureKey, url], i) => {
+      if (checks[i]) resolved[textureKey] = url;
+      else console.warn(`[RemoteAssets] ${textureKey}: unusable image, keeping local art -`, url);
+    });
     return resolved;
   } catch (err) {
     /* Network failure, timeout, backend down, malformed response - all
