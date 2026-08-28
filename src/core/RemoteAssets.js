@@ -15,20 +15,17 @@
    defaults for whatever wasn't resolved.
    ===================================================================== */
 
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ASSET_API_BASE_URL)
-  || 'http://localhost:5000/api';
+import { API_BASE_URL, GAME } from './platform.js';
 
-/* Our slug in the platform's games registry. Scoping by game is what lets
-   the category below be a plain word: before the registry existed every
-   game shared one namespace, so this asked for category 'alley_banner' -
-   a globally unique string standing in for the game scoping that was
-   missing. Register with POST /api/games if the backend does not know it. */
-const GAME = 'alley-parkour';
+/* Scoping by game is what lets the category below be a plain word: before
+   the registry existed every game shared one namespace, so this asked for
+   category 'alley_banner' - a globally unique string standing in for the
+   game scoping that was missing.
 
-/* Narrows to this game's banners, so a request does not pull back its
-   pickups or UI art too. Which SLOT a given banner fills is read off its
-   tags - see the table below. */
+   Narrows to banners within the live collection, so other art in the same
+   collection is not considered. Filtered client-side: the active-collection
+   endpoint returns the whole collection rather than taking a category
+   param. Which SLOT a given banner fills is read off its tags - see below. */
 const CATEGORY = 'banner';
 
 /* Texture key -> tag that identifies it. Whichever active asset in
@@ -103,10 +100,22 @@ export const remoteAssetIds = {};
     actually matched an active, tagged asset. Never throws. */
 export async function resolveRemoteAssets() {
   try {
-    const url = `${API_BASE_URL}/assets`
-      + `?game=${encodeURIComponent(GAME)}`
-      + `&category=${encodeURIComponent(CATEGORY)}`
-      + `&active=true&limit=50`;
+    /* Reads the collection the dashboard has marked live for this game,
+       rather than every active asset the game owns.
+
+       Both are needed to be honest about what the dashboard shows. Asking
+       for assets directly meant an asset went live the moment it was
+       activated, wherever it sat - so a collection prepared for a future
+       campaign was already on screen, and the dashboard's "set active"
+       control did nothing at all for this game. Going through the active
+       collection makes that control mean what it says, and matches how the
+       other games on the platform resolve their art.
+
+       Cost: a banner needs its collection live AND the asset active AND the
+       right tag. Miss any one and this resolves nothing and the bundled art
+       loads, silently - the usual failure mode here. */
+    const url = `${API_BASE_URL}/collections/active/assets`
+      + `?game=${encodeURIComponent(GAME)}`;
     const res = await fetchWithTimeout(url, FETCH_TIMEOUT_MS);
     if (!res.ok) return {};
 
@@ -116,7 +125,8 @@ export async function resolveRemoteAssets() {
 
     const candidates = [];
     for (const [textureKey, slotTag] of Object.entries(SLOTS)) {
-      const match = assets.find((a) => Array.isArray(a.tags) && a.tags.includes(slotTag));
+      const match = assets.find((a) =>
+        a.category === CATEGORY && Array.isArray(a.tags) && a.tags.includes(slotTag));
       if (match?.url) candidates.push([textureKey, match.url, match.id]);
     }
 

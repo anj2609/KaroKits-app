@@ -21,17 +21,15 @@
      until the enum is widened.
    ===================================================================== */
 
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ASSET_API_BASE_URL)
-  || 'http://localhost:5000/api';
+import { API_BASE_URL, GAME } from './platform.js';
 
-/* Stamped on every session. Identifies which game AND which build produced
-   a row - useful on its own, and it is the only thing distinguishing these
-   rows until the platform has a real games registry.
+/* Stamped on every session, alongside the registry slug. Which game a row
+   belongs to comes from GAME; this says which BUILD produced it, so a
+   metric moving after a release can be traced to one.
 
    Kept short on purpose: the backend caps game_version at 20 characters,
    and a rejected session takes the whole run's telemetry with it. Keep any
-   edit under that. Version tracks package.json. */
+   edit under that. Tracks package.json. */
 const GAME_VERSION = 'ap@1.0.0';
 
 const SESSION_TIMEOUT_MS = 4000;
@@ -80,6 +78,10 @@ async function post(path, body) {
 /** Opens a session. Safe to call with the backend unreachable. */
 export async function startSession() {
   const body = await post('/events/session', {
+    /* Attributes this session, and the impressions hanging off it, to us in
+       the platform's games registry - otherwise the dashboard cannot tell
+       our numbers from any other game's. */
+    game: GAME,
     game_version: GAME_VERSION,
     device_info: {
       ua: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
