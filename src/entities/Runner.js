@@ -21,6 +21,8 @@
 import Phaser from 'phaser';
 import { RUNNER, WALL } from '../config/GameConfig.js';
 import Audio from '../core/AudioManager.js';
+import GameSession from '../core/GameSession.js';
+import * as Telemetry from '../core/Telemetry.js';
 
 export const SIDE = { LEFT: -1, RIGHT: 1 };
 export const STATE = { CLINGING: 'clinging', LAUNCHED: 'launched', DEAD: 'dead' };
@@ -90,6 +92,14 @@ export default class Runner {
      ignored rather than queued, which keeps the timing honest. */
   jump() {
     if (this.state !== STATE.CLINGING) return;
+
+    /* The discrete player action, not the physics consequence - fired here
+       rather than on wall-arrival a moment later, which is just gravity
+       finishing what this decided. */
+    Telemetry.track('wall_switch', {
+      from: this.side === SIDE.LEFT ? 'left' : 'right',
+      depth: Math.round(GameSession.depth),
+    });
 
     this.side = -this.side;
     this.state = STATE.LAUNCHED;

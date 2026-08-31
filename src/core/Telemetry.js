@@ -10,15 +10,14 @@
      - a run started / ended                          -> game_sessions
      - a banner entered / left the screen             -> asset_impressions
      - which banner is on screen, every few seconds   -> visibility totals
+     - wall-switches, deaths, pickups                 -> asset_interactions
 
-   WHAT IS NOT, DELIBERATELY
-     Wall-switches, deaths and pickups. The backend's interaction_type is
-     still limited to the match-3 vocabulary (tap / swap / long_press /
-     special_activation) and requires an asset_id, so sending those means
-     calling a wall-jump a "tap" and attaching it to an unrelated image.
-     That is not incomplete data, it is wrong data, and it would land in
-     the same table the candy game's real interactions live in. Left out
-     until the enum is widened.
+   Interactions used to be left out entirely: interaction_type only accepted
+   the match-3 vocabulary (tap / swap / long_press / special_activation) and
+   required an asset_id, so sending a wall-jump meant calling it a "tap"
+   against an unrelated image - wrong data, not incomplete data. Migration
+   011 widened the enum to wall_switch / pickup / death / level_up and made
+   asset_id optional, so track() below sends the real verb and no asset.
    ===================================================================== */
 
 import { API_BASE_URL, GAME } from './platform.js';
@@ -41,7 +40,14 @@ const SESSION_TIMEOUT_MS = 4000;
 const VISIBILITY_MIN_MS = 200;
 const VISIBILITY_MAX_MS = 60000;
 
+/* At the top difficulty stages a player wall-switches roughly twice a
+   second, so one request per interaction would put the network on the hot
+   path of the input handler. Queued and sent as a batch instead - the
+   endpoint accepts up to 100 per call, kept well under that. */
+const MAX_INTERACTION_BATCH = 25;
+
 let sessionId = null;
+let interactionQueue = [];
 
 /* assetId -> impression id returned by the server. Written when the start
    response lands, which may be AFTER the banner has already gone. */
@@ -91,14 +97,21 @@ export async function startSession() {
   });
 
   sessionId = body?.data?.session?.id || null;
+  /* Guards against a prior run's queue surviving a hard reload that skipped
+     endSession - those events belong to a session that no longer exists. */
+  interactionQueue = [];
   return sessionId;
 }
 
-/** Closes any still-open impressions, then ends the session. */
+/** Closes any still-open impressions, flushes queued interactions, then
+    ends the session. Awaited so the last few events survive a scene
+    transition that happens right after - a fire-and-forget flush here
+    could lose exactly the death that ended the run. */
 export async function endSession() {
   if (!sessionId) return;
 
   for (const assetId of [...openImpressions.keys()]) endImpression(assetId);
+  await flushInteractions();
 
   const id = sessionId;
   sessionId = null;
@@ -107,6 +120,33 @@ export async function endSession() {
   shownAt.clear();
 
   await post('/events/session/end', { session_id: id });
+}
+
+/* --- interactions ------------------------------------------------------ */
+
+/** Queues a real player action - wall_switch, pickup, death, level_up.
+    No-op without a session. Deliberately no asset_id: none of these acted
+    on a sprite, and the schema no longer requires one. */
+export function track(interactionType, details = {}) {
+  if (!sessionId) return;
+
+  interactionQueue.push({
+    type: 'interaction',
+    data: {
+      session_id: sessionId,
+      interaction_type: interactionType,
+      occurred_at: new Date().toISOString(),
+      details,
+    },
+  });
+
+  if (interactionQueue.length >= MAX_INTERACTION_BATCH) flushInteractions();
+}
+
+async function flushInteractions() {
+  if (interactionQueue.length === 0) return;
+  const batch = interactionQueue.splice(0, interactionQueue.length);
+  await post('/events/batch', { events: batch });
 }
 
 /* --- impressions ----------------------------------------------------- */

@@ -125,6 +125,15 @@ export default class GameScene extends Phaser.Scene {
     });
     GameSession.end();
 
+    /* Must fire before endSession() below - track() is a no-op once that
+       has nulled the session id, and this is the one interaction that
+       genuinely cannot be reported late. */
+    Telemetry.track('death', {
+      score: GameSession.score,
+      level: GameSession.level,
+      coins: GameSession.coins,
+    });
+
     /* Closes any banner still on screen before ending the session, so a
        run that dies mid-banner does not leave an impression open with a
        null duration. */
@@ -136,15 +145,18 @@ export default class GameScene extends Phaser.Scene {
   onCoin() {
     GameSession.addCoin();
     Audio.play('sfx_coin');
+    Telemetry.track('pickup', { kind: 'coin' });
   }
 
   onShield() {
     this.runner.shielded = true;
     Audio.play('sfx_powerup');
+    Telemetry.track('pickup', { kind: 'shield' });
   }
 
   onMagnet() {
     this.magnetUntil = this.time.now + PICKUP.magnetDurationMs;
     Audio.play('sfx_powerup');
+    Telemetry.track('pickup', { kind: 'magnet' });
   }
 }
