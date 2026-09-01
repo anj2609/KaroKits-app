@@ -17,23 +17,25 @@
 
 import { API_BASE_URL, GAME } from './platform.js';
 
-/* Scoping by game is what lets the category below be a plain word: before
-   the registry existed every game shared one namespace, so this asked for
-   category 'alley_banner' - a globally unique string standing in for the
-   game scoping that was missing.
+/* Texture key -> the platform slot that fills it.
 
-   Narrows to banners within the live collection, so other art in the same
-   collection is not considered. Filtered client-side: the active-collection
-   endpoint returns the whole collection rather than taking a category
-   param. Which SLOT a given banner fills is read off its tags - see below. */
-const CATEGORY = 'banner';
+   Matched against asset.slot, not tags. A slot is a role the game declares
+   (POST /api/games/alley-parkour/slots) and the platform enforces: the
+   upload form offers only declared slots, an undeclared one is rejected at
+   upload, and a partial unique index permits one active asset per slot. So
+   a name here either resolves to exactly one asset or to none.
 
-/* Texture key -> tag that identifies it. Whichever active asset in
-   CATEGORY carries this tag wins (newest first, per the API's default
-   ordering) - matches how the dashboard already tags/categorizes
-   uploads for the candy game.
+   Tags could not give that. They are free-form and non-exclusive, so
+   nothing stopped two active assets carrying `banner_sponsor` - the game
+   then took whichever the API happened to return first, and "newest wins"
+   was an accident of ordering rather than a decision anyone made. A typo
+   was worse: it matched nothing, silently, and the bundled art loaded with
+   no error anywhere.
 
-   Banners only for now - the power-up icon is not dashboard-managed. */
+   Tags are still on the assets, and still useful - they are just labels
+   for people now ("q4", "coke"), with no bearing on what the game loads.
+
+   Banners only - the power-up icon is not dashboard-managed. */
 const SLOTS = {
   ui_banner_level: 'banner_level',
   ui_banner_sponsor: 'banner_sponsor',
@@ -112,8 +114,8 @@ export async function resolveRemoteAssets() {
        other games on the platform resolve their art.
 
        Cost: a banner needs its collection live AND the asset active AND the
-       right tag. Miss any one and this resolves nothing and the bundled art
-       loads, silently - the usual failure mode here. */
+       right slot. Miss any one and this resolves nothing and the bundled
+       art loads, silently - the usual failure mode here. */
     const url = `${API_BASE_URL}/collections/active/assets`
       + `?game=${encodeURIComponent(GAME)}`;
     const res = await fetchWithTimeout(url, FETCH_TIMEOUT_MS);
@@ -123,10 +125,12 @@ export async function resolveRemoteAssets() {
     const assets = body?.data?.assets;
     if (!Array.isArray(assets)) return {};
 
+    /* No category check and no newest-first tiebreak: the slot alone
+       identifies the asset, and the platform guarantees at most one active
+       asset holds it. */
     const candidates = [];
-    for (const [textureKey, slotTag] of Object.entries(SLOTS)) {
-      const match = assets.find((a) =>
-        a.category === CATEGORY && Array.isArray(a.tags) && a.tags.includes(slotTag));
+    for (const [textureKey, slotName] of Object.entries(SLOTS)) {
+      const match = assets.find((a) => a.slot === slotName);
       if (match?.url) candidates.push([textureKey, match.url, match.id]);
     }
 
