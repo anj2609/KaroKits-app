@@ -1,0 +1,24 @@
+{
+  "name": "Pop Rush",
+  "engine": "phaser",
+  "themes": [
+    "party",
+    "arcade"
+  ],
+  "sprites": [
+    {
+      "key": "balloon",
+      "label": "Balloon",
+      "group": "Pieces",
+      "file": "sprites/balloon.png",
+      "asset_type": "balloon"
+    },
+    {
+      "key": "top_banner",
+      "label": "Party banner",
+      "group": "Banners",
+      "file": "sprites/top_banner.png",
+      "asset_type": "banner"
+    }
+  ]
+}

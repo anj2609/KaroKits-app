@@ -1,0 +1,33 @@
+{
+  "seed": 1,
+  "startWidth": 400,
+  "blockHeight": 100,
+  "perfectTolerance": 6,
+  "perfectGrow": 20,
+  "perfectsToGrow": 3,
+  "minOverlap": 1,
+  "speedStart": 260,
+  "speedPerBlock": 8,
+  "speedMax": 620,
+  "slideRange": 360,
+  "perfectBonus": 1,
+  "cameraTopRatio": 0.3,
+  "cameraFollowMs": 300,
+  "zoomOutMs": 900,
+  "overHoldMs": 600,
+  "zoomFitRatio": 0.8,
+  "offcutGravity": 1800,
+  "offcutSpin": 240,
+  "slabLip": 8,
+  "slabColors": ["#ff6b5a", "#2ec4b6", "#ffc93c"],
+  "billboard": { "width": 300, "height": 200 },
+  "backgroundParallax": 0.5,
+  "skyStops": [
+    { "height": 0,   "top": "#4fb8ff", "bottom": "#cdeeff" },
+    { "height": 20,  "top": "#ff8a5c", "bottom": "#ffd59a" },
+    { "height": 40,  "top": "#4b2c7a", "bottom": "#d0607e" },
+    { "height": 65,  "top": "#0b1640", "bottom": "#24346e" },
+    { "height": 100, "top": "#000005", "bottom": "#0a0c26" }
+  ],
+  "volume": { "value": 0.8, "min": 0, "max": 1, "step": 0.05 }
+}

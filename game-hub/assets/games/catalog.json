@@ -1,0 +1,99 @@
+{
+  "games": [
+    {
+      "id": "brick-breaker",
+      "title": "Brick Breaker",
+      "description": "Smash every brick, chase power-ups and clear the levels.",
+      "version": "3d8b43b2e5589582",
+      "archive": "assets/games/brick-breaker.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/brick-breaker.png",
+      "port": 47801,
+      "orientation": "portrait",
+      "color": "#E8913A"
+    },
+    {
+      "id": "alley-parkour",
+      "title": "Alley Parkour",
+      "description": "Wall-jump down an endless alley. Dodge, collect, survive.",
+      "version": "c90e094cd6deef2d",
+      "archive": "assets/games/alley-parkour.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/alley-parkour.png",
+      "port": 47802,
+      "orientation": "portrait",
+      "color": "#4F7CFF"
+    },
+    {
+      "id": "fruit-match",
+      "title": "Fruit Match",
+      "description": "Swap fruits, make matches, set off colour bombs.",
+      "version": "ebc63324244f6a30",
+      "archive": "assets/games/fruit-match.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/fruit-match.png",
+      "port": 47803,
+      "orientation": "portrait",
+      "color": "#FF4D8D"
+    },
+    {
+      "id": "stack-tower",
+      "title": "Stack Tower",
+      "description": "Drop each block just right and build the tallest tower.",
+      "version": "dde2fb99b3430d50",
+      "archive": "assets/games/stack-tower.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/stack-tower.png",
+      "port": 47804,
+      "orientation": "portrait",
+      "color": "#FF5A6E"
+    },
+    {
+      "id": "slice",
+      "title": "Lantern Slash",
+      "description": "Slash the festival lanterns. Spare the firecrackers.",
+      "version": "7d848fe321ee3431",
+      "archive": "assets/games/slice.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/slice.png",
+      "port": 47805,
+      "orientation": "portrait",
+      "color": "#F2A33A"
+    },
+    {
+      "id": "pipe-pour",
+      "title": "Pipe Pour",
+      "description": "Slide the café's pipe tiles so the drink pours into the cup.",
+      "version": "7cd3e4f722b73017",
+      "archive": "assets/games/pipe-pour.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/pipe-pour.png",
+      "port": 47806,
+      "orientation": "portrait",
+      "color": "#E59A4B"
+    },
+    {
+      "id": "bounce-court",
+      "title": "Bounce Court",
+      "description": "Flick the ball through a hoop that moves after every basket. Swish to heat up the combo.",
+      "version": "114ee3a83645fbb8",
+      "archive": "assets/games/bounce-court.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/bounce-court.png",
+      "port": 47807,
+      "orientation": "portrait",
+      "color": "#FFE814"
+    },
+    {
+      "id": "pop-rush",
+      "title": "Pop Rush",
+      "description": "Pop the party balloons before they float away. One thumb, one tap, one point.",
+      "version": "501459fc3c804df3",
+      "archive": "assets/games/pop-rush.zip",
+      "entry": "index.html",
+      "port": 47808,
+      "orientation": "portrait",
+      "color": "#00897B"
+    }
+  ]
+}

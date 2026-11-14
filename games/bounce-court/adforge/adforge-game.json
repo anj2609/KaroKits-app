@@ -1,0 +1,38 @@
+{
+  "name": "Bounce Court",
+  "engine": "phaser",
+  "themes": [
+    "sports",
+    "street"
+  ],
+  "sprites": [
+    {
+      "key": "ball",
+      "label": "Ball",
+      "group": "Ball",
+      "file": "sprites/ball.png",
+      "asset_type": "ball"
+    },
+    {
+      "key": "hoop_sign",
+      "label": "Hoop sponsor plate",
+      "group": "Hoop",
+      "file": "sprites/hoop_sign.png",
+      "asset_type": "sign_plate"
+    },
+    {
+      "key": "mural_wall",
+      "label": "Wall mural",
+      "group": "Court",
+      "file": "sprites/mural_wall.png",
+      "asset_type": "poster"
+    },
+    {
+      "key": "court_logo",
+      "label": "Floor logo",
+      "group": "Court",
+      "file": "sprites/court_logo.png",
+      "asset_type": "floor_logo"
+    }
+  ]
+}

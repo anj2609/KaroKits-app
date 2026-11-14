@@ -1,0 +1,31 @@
+{
+  "name": "Pipe Pour",
+  "engine": "phaser",
+  "themes": [
+    "cafe",
+    "puzzle"
+  ],
+  "sprites": [
+    {
+      "key": "cup",
+      "label": "The cup at the end of the pipe (board and win card)",
+      "group": "Products",
+      "file": "sprites/cup.png",
+      "asset_type": "cup"
+    },
+    {
+      "key": "poster",
+      "label": "Café wall poster (title screen)",
+      "group": "Posters",
+      "file": "sprites/poster.png",
+      "asset_type": "poster"
+    },
+    {
+      "key": "win_banner",
+      "label": "\"Delicious!\" win ribbon",
+      "group": "Banners",
+      "file": "sprites/win_banner.png",
+      "asset_type": "banner"
+    }
+  ]
+}

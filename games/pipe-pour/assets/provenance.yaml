@@ -1,0 +1,7 @@
+# Where each file in assets/ came from. All Pipe Pour art is temporary placeholder art drawn by
+# tools/make-art.py in the Cozy Café Flat style; the AdForge sprites keep their key as the file name.
+- {path: assets/sprites/cup.png, origin: code, tool: "tools/make-art.py", model: "claude-opus-5-5", date: 2026-11-11, ships: true, placeholder: true}
+- {path: assets/sprites/tap.png, origin: code, tool: "tools/make-art.py", model: "claude-opus-5-5", date: 2026-11-11, ships: true, placeholder: true}
+- {path: assets/sprites/poster.png, origin: code, tool: "tools/make-art.py", model: "claude-opus-5-5", date: 2026-11-11, ships: true, placeholder: true}
+- {path: assets/sprites/win_banner.png, origin: code, tool: "tools/make-art.py", model: "claude-opus-5-5", date: 2026-11-11, ships: true, placeholder: true}
+- {path: assets/sprites/cafe_bg.png, origin: code, tool: "tools/make-art.py", model: "claude-opus-5-5", date: 2026-11-11, ships: true, placeholder: true}

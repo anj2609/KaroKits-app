@@ -1,0 +1,35 @@
+# dependencies and build output (rebuilt from the sources)
+node_modules/
+dist/
+build/
+.dart_tool/
+.gradle/
+**/android/app/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# local tooling, logs, backups
+.idea/
+.vscode/
+*.log
+*.bak
+.DS_Store
+**/android/local.properties
+
+# secrets: never committed
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# per-game copies of the old studio template (not part of the game; the studio lives in its own folder)
+games/*/.claude/
+games/*/studio-tests/
+games/*/docs/engine-reference/

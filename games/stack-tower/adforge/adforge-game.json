@@ -1,0 +1,48 @@
+{
+  "name": "Stack Tower",
+  "engine": "phaser",
+  "themes": [
+    "city",
+    "arcade"
+  ],
+  "sprites": [
+    {
+      "key": "block_a",
+      "label": "Tower block (coral)",
+      "group": "Blocks",
+      "file": "sprites/block_a.png",
+      "asset_type": "block",
+      "variant": "coral"
+    },
+    {
+      "key": "block_b",
+      "label": "Tower block (teal)",
+      "group": "Blocks",
+      "file": "sprites/block_b.png",
+      "asset_type": "block",
+      "variant": "teal"
+    },
+    {
+      "key": "block_c",
+      "label": "Tower block (yellow)",
+      "group": "Blocks",
+      "file": "sprites/block_c.png",
+      "asset_type": "block",
+      "variant": "yellow"
+    },
+    {
+      "key": "billboard",
+      "label": "Billboard on the building under the tower",
+      "group": "World",
+      "file": "sprites/billboard.png",
+      "asset_type": "poster"
+    },
+    {
+      "key": "best_banner",
+      "label": "\"New best!\" banner on the game-over screen",
+      "group": "Banners",
+      "file": "sprites/best_banner.png",
+      "asset_type": "banner"
+    }
+  ]
+}

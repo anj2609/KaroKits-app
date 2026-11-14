@@ -1,0 +1,166 @@
+{
+  "$comment": "Registry of games bundled into the hub. Add an entry, then run: dart tool/sync_games.dart",
+  "games": [
+    {
+      "id": "brick-breaker",
+      "title": "Brick Breaker",
+      "description": "Smash every brick, chase power-ups and clear the levels.",
+      "source": {
+        "path": "D:/brick-breaker"
+      },
+      "build": [],
+      "output": "www",
+      "icon": "store/play-icon-512.png",
+      "port": 47801,
+      "orientation": "portrait",
+      "color": "#E8913A"
+    },
+    {
+      "id": "alley-parkour",
+      "title": "Alley Parkour",
+      "description": "Wall-jump down an endless alley. Dodge, collect, survive.",
+      "source": {
+        "path": "D:/AlleyParkour"
+      },
+      "build": [
+        [
+          "npm",
+          "ci"
+        ],
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "icon": "appicon/icon.png",
+      "port": 47802,
+      "orientation": "portrait",
+      "color": "#4F7CFF"
+    },
+    {
+      "id": "fruit-match",
+      "title": "Fruit Match",
+      "description": "Swap fruits, make matches, set off colour bombs.",
+      "source": {
+        "path": "D:/candy-game/Gamedev"
+      },
+      "build": [
+        [
+          "flutter",
+          "build",
+          "web",
+          "--release",
+          "--no-web-resources-cdn",
+          "--base-href",
+          "/"
+        ]
+      ],
+      "output": "build/web",
+      "icon": "hub_icon.png",
+      "port": 47803,
+      "orientation": "portrait",
+      "color": "#FF4D8D"
+    },
+    {
+      "id": "stack-tower",
+      "title": "Stack Tower",
+      "description": "Drop each block just right and build the tallest tower.",
+      "source": {
+        "path": "D:/hub-games/stack-tower"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "icon": "icon.png",
+      "port": 47804,
+      "orientation": "portrait",
+      "color": "#FF5A6E"
+    },
+    {
+      "id": "slice",
+      "title": "Lantern Slash",
+      "description": "Slash the festival lanterns. Spare the firecrackers.",
+      "source": {
+        "path": "D:/hub-games/slice"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "icon": "icon.png",
+      "port": 47805,
+      "orientation": "portrait",
+      "color": "#F2A33A"
+    },
+    {
+      "id": "pipe-pour",
+      "title": "Pipe Pour",
+      "description": "Slide the café's pipe tiles so the drink pours into the cup.",
+      "source": {
+        "path": "D:/hub-games/pipe-pour"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "icon": "icon.png",
+      "port": 47806,
+      "orientation": "portrait",
+      "color": "#E59A4B"
+    },
+    {
+      "id": "bounce-court",
+      "title": "Bounce Court",
+      "description": "Flick the ball through a hoop that moves after every basket. Swish to heat up the combo.",
+      "source": {
+        "path": "D:/hub-games/bounce-court"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "icon": "icon.png",
+      "port": 47807,
+      "orientation": "portrait",
+      "color": "#FFE814"
+    },
+    {
+      "id": "pop-rush",
+      "title": "Pop Rush",
+      "description": "Pop the party balloons before they float away. One thumb, one tap, one point.",
+      "source": {
+        "path": "D:/hub-games/pop-rush"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "port": 47808,
+      "orientation": "portrait",
+      "color": "#00897B"
+    }
+  ]
+}

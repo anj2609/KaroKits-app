@@ -1,0 +1,128 @@
+{
+  "name": "Lantern Slash",
+  "engine": "phaser",
+  "themes": [
+    "festival",
+    "party"
+  ],
+  "sprites": [
+    {
+      "key": "lantern_red",
+      "label": "Red lantern",
+      "group": "Lanterns",
+      "file": "sprites/lantern_red.png",
+      "asset_type": "lantern",
+      "variant": "red"
+    },
+    {
+      "key": "lantern_teal",
+      "label": "Teal lantern",
+      "group": "Lanterns",
+      "file": "sprites/lantern_teal.png",
+      "asset_type": "lantern",
+      "variant": "teal"
+    },
+    {
+      "key": "lantern_gold",
+      "label": "Golden lantern",
+      "group": "Lanterns",
+      "file": "sprites/lantern_gold.png",
+      "asset_type": "lantern",
+      "variant": "gold"
+    },
+    {
+      "key": "lantern_violet",
+      "label": "Violet lantern",
+      "group": "Lanterns",
+      "file": "sprites/lantern_violet.png",
+      "asset_type": "lantern",
+      "variant": "violet"
+    },
+    {
+      "key": "lantern_red_left",
+      "label": "Red lantern, left half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_red_left.png",
+      "asset_type": "lantern",
+      "variant": "red",
+      "part": "left_half"
+    },
+    {
+      "key": "lantern_red_right",
+      "label": "Red lantern, right half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_red_right.png",
+      "asset_type": "lantern",
+      "variant": "red",
+      "part": "right_half"
+    },
+    {
+      "key": "lantern_teal_left",
+      "label": "Teal lantern, left half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_teal_left.png",
+      "asset_type": "lantern",
+      "variant": "teal",
+      "part": "left_half"
+    },
+    {
+      "key": "lantern_teal_right",
+      "label": "Teal lantern, right half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_teal_right.png",
+      "asset_type": "lantern",
+      "variant": "teal",
+      "part": "right_half"
+    },
+    {
+      "key": "lantern_gold_left",
+      "label": "Golden lantern, left half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_gold_left.png",
+      "asset_type": "lantern",
+      "variant": "gold",
+      "part": "left_half"
+    },
+    {
+      "key": "lantern_gold_right",
+      "label": "Golden lantern, right half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_gold_right.png",
+      "asset_type": "lantern",
+      "variant": "gold",
+      "part": "right_half"
+    },
+    {
+      "key": "lantern_violet_left",
+      "label": "Violet lantern, left half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_violet_left.png",
+      "asset_type": "lantern",
+      "variant": "violet",
+      "part": "left_half"
+    },
+    {
+      "key": "lantern_violet_right",
+      "label": "Violet lantern, right half",
+      "group": "Lantern halves",
+      "file": "sprites/lantern_violet_right.png",
+      "asset_type": "lantern",
+      "variant": "violet",
+      "part": "right_half"
+    },
+    {
+      "key": "bonus_koi",
+      "label": "Golden koi (bonus)",
+      "group": "Bonus",
+      "file": "sprites/bonus_koi.png",
+      "asset_type": "mascot"
+    },
+    {
+      "key": "best_banner",
+      "label": "New best! banner",
+      "group": "Banners",
+      "file": "sprites/best_banner.png",
+      "asset_type": "banner"
+    }
+  ]
+}
