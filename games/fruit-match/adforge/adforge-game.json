@@ -1,0 +1,117 @@
+{
+  "name": "Fruit Match",
+  "engine": "flame",
+  "sprites": [
+    {
+      "key": "apple.png",
+      "label": "Apple",
+      "group": "Fruits",
+      "file": "sprites/apple.png",
+      "asset_type": "fruit",
+      "variant": "apple"
+    },
+    {
+      "key": "banana.webp",
+      "label": "Banana",
+      "group": "Fruits",
+      "file": "sprites/banana.webp",
+      "asset_type": "fruit",
+      "variant": "banana"
+    },
+    {
+      "key": "grape.png",
+      "label": "Grapes",
+      "group": "Fruits",
+      "file": "sprites/grape.png",
+      "asset_type": "fruit",
+      "variant": "grape"
+    },
+    {
+      "key": "orange.png",
+      "label": "Orange",
+      "group": "Fruits",
+      "file": "sprites/orange.png",
+      "asset_type": "fruit",
+      "variant": "orange"
+    },
+    {
+      "key": "verticalstripapple.png",
+      "label": "Striped apple",
+      "group": "Special pieces",
+      "file": "sprites/verticalstripapple.png",
+      "asset_type": "fruit",
+      "variant": "apple",
+      "part": "striped"
+    },
+    {
+      "key": "verticalstripbananna.png",
+      "label": "Striped banana",
+      "group": "Special pieces",
+      "file": "sprites/verticalstripbananna.png",
+      "asset_type": "fruit",
+      "variant": "banana",
+      "part": "striped"
+    },
+    {
+      "key": "verticalstripgrapes.png",
+      "label": "Striped grapes",
+      "group": "Special pieces",
+      "file": "sprites/verticalstripgrapes.png",
+      "asset_type": "fruit",
+      "variant": "grape",
+      "part": "striped"
+    },
+    {
+      "key": "verticalstriporange.png",
+      "label": "Striped orange",
+      "group": "Special pieces",
+      "file": "sprites/verticalstriporange.png",
+      "asset_type": "fruit",
+      "variant": "orange",
+      "part": "striped"
+    },
+    {
+      "key": "applewrap.png",
+      "label": "Wrapped apple",
+      "group": "Special pieces",
+      "file": "sprites/applewrap.png",
+      "asset_type": "fruit",
+      "variant": "apple",
+      "part": "wrapped"
+    },
+    {
+      "key": "wrappedd_banana.png",
+      "label": "Wrapped banana",
+      "group": "Special pieces",
+      "file": "sprites/wrappedd_banana.png",
+      "asset_type": "fruit",
+      "variant": "banana",
+      "part": "wrapped"
+    },
+    {
+      "key": "wrapedGrape.png",
+      "label": "Wrapped grapes",
+      "group": "Special pieces",
+      "file": "sprites/wrapedGrape.png",
+      "asset_type": "fruit",
+      "variant": "grape",
+      "part": "wrapped"
+    },
+    {
+      "key": "wrapedOrange.png",
+      "label": "Wrapped orange",
+      "group": "Special pieces",
+      "file": "sprites/wrapedOrange.png",
+      "asset_type": "fruit",
+      "variant": "orange",
+      "part": "wrapped"
+    },
+    {
+      "key": "colorbomb.png",
+      "label": "Colour bomb",
+      "group": "Special pieces",
+      "file": "sprites/colorbomb.png",
+      "asset_type": "candy"
+    }
+  ]
+}

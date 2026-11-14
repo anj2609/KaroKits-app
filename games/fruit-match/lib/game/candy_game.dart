@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'candy.dart';
+import '../adforge/adforge_flame.dart';
 import '../services/asset_service.dart';
 import '../services/asset_visibility_manager.dart';
 import '../services/events_service.dart';
@@ -27,6 +28,14 @@ class CandyGame extends FlameGame with TapCallbacks {
     'banana.webp',
     'grape.png',
     'orange.png',
+  ];
+
+  /// Every sprite AdForge may swap, by the name the game loads it under. Must match adforge/adforge-game.json.
+  static const List<String> adSprites = [
+    'apple.png', 'banana.webp', 'grape.png', 'orange.png',
+    'verticalstripapple.png', 'verticalstripbananna.png', 'verticalstripgrapes.png', 'verticalstriporange.png',
+    'applewrap.png', 'wrappedd_banana.png', 'wrapedGrape.png', 'wrapedOrange.png',
+    'colorbomb.png', 'backgroundd3.png',
   ];
 
   // Dynamic assets from backend
@@ -127,6 +136,13 @@ class CandyGame extends FlameGame with TapCallbacks {
   // Asset visibility tracking
   final AssetVisibilityManager _visibilityManager = AssetVisibilityManager();
 
+  // AdForge analytics: the board is one endless level ("Level 1"); it ends (quit) when the game is reset or left.
+  static const int _level = 1;
+  int _levelStartMs = 0;
+  bool _levelOpen = false;
+  double _exposureClock = 0;
+  final Map<String, String> _exposedAds = {}; // candy instanceId -> sprite key, reported on screen
+
   // Grid positioning
   late double offsetX;
   late double offsetY;
@@ -187,7 +203,10 @@ class CandyGame extends FlameGame with TapCallbacks {
     // Start analytics session
     await startAnalyticsSession();
 
-    // Load assets from backend first
+    // Ads from AdForge go into the image cache first, so every loadSprite() below picks them up
+    await AdForgeFlame.apply(images, adSprites);
+
+    // The candy set: the game's own four fruits (AdForge swaps their pictures, not the set)
     await loadAssetsFromBackend();
 
     // Load and set background image
@@ -220,9 +239,97 @@ class CandyGame extends FlameGame with TapCallbacks {
         await createCandyAtGrid(x, y);
       }
     }
+
+    AdForgeFlame.screen('game');
+    _levelStartMs = DateTime.now().millisecondsSinceEpoch;
+    _levelOpen = true;
+    AdForgeFlame.track('level_start', {'level': _level});
+  }
+
+  void _endLevel(String result) {
+    if (!_levelOpen) return;
+    _levelOpen = false;
+    AdForgeFlame.track('level_end', {
+      'level': _level,
+      'result': result,
+      'score': score,
+      'dur_ms': DateTime.now().millisecondsSinceEpoch - _levelStartMs,
+      'moves': moves,
+    });
+  }
+
+  /// One AdForge `matched` event per ad sprite key for the candies cleared together.
+  void _reportCleared(Iterable<Candy> cleared) {
+    try {
+      final counts = <String, int>{};
+      for (final candy in cleared) {
+        if (AdForgeFlame.hasAd(candy.assetName)) {
+          counts[candy.assetName] = (counts[candy.assetName] ?? 0) + 1;
+        }
+      }
+      counts.forEach((key, n) => AdForgeFlame.adEvent(key, 'matched', n));
+    } catch (_) {}
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _exposureClock += dt;
+    if (_exposureClock < 0.2) return;
+    _exposureClock = 0;
+    _pollAdExposure();
+  }
+
+  /// Every ~200 ms: each on-board candy whose sprite shows an ad, with how much of it is inside the game view and
+  /// what share of the screen it covers.
+  void _pollAdExposure() {
+    try {
+      final views = ui.PlatformDispatcher.instance.views;
+      final view = views.isEmpty ? null : views.first;
+      final screenArea = view == null
+          ? size.x * size.y
+          : (view.physicalSize.width / view.devicePixelRatio) * (view.physicalSize.height / view.devicePixelRatio);
+      if (screenArea <= 0) return;
+      final viewport = Rect.fromLTWH(0, 0, size.x, size.y);
+      final seen = <String>{};
+      for (final candy in children.whereType<Candy>()) {
+        final key = candy.assetName;
+        if (!AdForgeFlame.hasAd(key)) continue;
+        final rect = candy.toAbsoluteRect();
+        final area = rect.width * rect.height;
+        if (area <= 0) continue;
+        final visible = rect.intersect(viewport);
+        final visibleArea = (visible.width <= 0 || visible.height <= 0) ? 0.0 : visible.width * visible.height;
+        if (visibleArea <= 0) continue;
+        seen.add(candy.instanceId);
+        _exposedAds[candy.instanceId] = key;
+        AdForgeFlame.exposure(
+          key,
+          (visibleArea / area).clamp(0.0, 1.0).toDouble(),
+          (visibleArea / screenArea).clamp(0.0, 1.0).toDouble(),
+          candy.instanceId,
+        );
+      }
+      _exposedAds.removeWhere((id, key) {
+        if (seen.contains(id)) return false;
+        AdForgeFlame.exposureEnd(key, id);
+        return true;
+      });
+    } catch (_) {}
+  }
+
+  void _endAllExposures() {
+    _exposedAds.forEach((id, key) => AdForgeFlame.exposureEnd(key, id));
+    _exposedAds.clear();
   }
 
   Future<void> loadAssetsFromBackend() async {
+    // Ad art now comes from AdForge (see adSprites); the earlier Game-Dev "active collection" is no longer mixed in.
+    candyAssets = List.from(defaultCandyAssets)..shuffle();
+  }
+
+  // ignore: unused_element
+  Future<void> _loadAssetsFromGameDevBackend() async {
     try {
       print('🎮 Loading assets from active collection...');
       uploadedAssets = await AssetService.getActiveCollectionAssets();
@@ -408,6 +515,7 @@ class CandyGame extends FlameGame with TapCallbacks {
 
     // Add bonus score for striped candy activation
     score += toRemove.length * 15;
+    _reportCleared(toRemove);
 
     // Remove candies with enhanced animation
     for (Candy candy in toRemove) {
@@ -442,6 +550,7 @@ class CandyGame extends FlameGame with TapCallbacks {
 
     // Add bonus score for wrapped candy
     score += toRemove.length * 20;
+    _reportCleared(toRemove);
 
     // Remove candies with enhanced animation
     for (Candy candy in toRemove) {
@@ -545,6 +654,7 @@ class CandyGame extends FlameGame with TapCallbacks {
 
       // Add massive bonus score for color bomb activation
       score += toRemove.length * 30; // Higher score for strategic use
+      _reportCleared(toRemove);
 
       // Remove all matching candies
       for (Candy candy in toRemove) {
@@ -967,6 +1077,8 @@ class CandyGame extends FlameGame with TapCallbacks {
   }
 
   void removeMatchedCandies(Set<Candy> matchedCandies) {
+    _reportCleared(matchedCandies);
+
     // Clear grid positions first to prevent conflicts
     for (Candy candy in matchedCandies) {
       grid[candy.gridX][candy.gridY] = null;
@@ -1573,6 +1685,8 @@ class CandyGame extends FlameGame with TapCallbacks {
   }
 
   Future<void> handleCandyRemoved(Candy candy) async {
+    final adKey = _exposedAds.remove(candy.instanceId);
+    if (adKey != null) AdForgeFlame.exposureEnd(adKey, candy.instanceId);
     await _visibilityManager.onInstanceHidden(candy.instanceId);
   }
 
@@ -1608,6 +1722,10 @@ class CandyGame extends FlameGame with TapCallbacks {
 
   @override
   void onRemove() {
+    // AdForge: the level is left unfinished (reset / leaving the game)
+    _endLevel('quit');
+    _endAllExposures();
+
     // End analytics session when game is removed
     unawaited(endAnalyticsSession());
     unawaited(_visibilityManager.dispose());

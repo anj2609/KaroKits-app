@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flame/game.dart';
 import 'game/candy_game.dart';
+import 'adforge/adforge_flame.dart';
 
 void main() {
   runApp(const CandyCrushApp());
@@ -522,6 +523,7 @@ class _GameScreenState extends State<GameScreen> {
   void _pauseGame() {
     // Implement pause functionality
     game.pauseEngine();
+    AdForgeFlame.setPaused(true);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -531,6 +533,7 @@ class _GameScreenState extends State<GameScreen> {
           TextButton(
             onPressed: () {
               game.resumeEngine();
+              AdForgeFlame.setPaused(false);
               Navigator.pop(context);
             },
             child: const Text('Resume'),
