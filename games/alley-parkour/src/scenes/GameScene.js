@@ -23,6 +23,18 @@ import ObstacleSpawner from '../systems/ObstacleSpawner.js';
 import PickupSpawner from '../systems/PickupSpawner.js';
 import DifficultyManager from '../systems/DifficultyManager.js';
 import MilestoneManager from '../systems/MilestoneManager.js';
+import { ShieldPickup } from '../entities/Pickup.js';
+
+/* AdForge analytics (window.AdForge, injected by the hub). Feature-checked
+   and wrapped: a missing or older SDK, or a throw inside it, never reaches
+   the game. Exposure of the ad sprites is tracked by the SDK itself
+   through patchPhaser, so only the game-level events are sent here. */
+function adforge(method, ...args) {
+  try {
+    const af = typeof window !== 'undefined' ? window.AdForge : null;
+    if (af && typeof af[method] === 'function') af[method](...args);
+  } catch (e) { /* never break the run */ }
+}
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -39,6 +51,7 @@ export default class GameScene extends Phaser.Scene {
        before the session id lands is dropped rather than queued, which
        for a banner one level in is not a real loss. */
     Telemetry.startSession();
+    this.runStartedAt = Date.now();
 
     this.alley = new AlleyScroller(this);
     this.runner = new Runner(this);
@@ -125,6 +138,12 @@ export default class GameScene extends Phaser.Scene {
     });
     GameSession.end();
 
+    adforge('track', 'run_end', {
+      score: GameSession.score,
+      dur_ms: Date.now() - this.runStartedAt,
+      reason: 'crash',
+    });
+
     /* Must fire before endSession() below - track() is a no-op once that
        has nulled the session id, and this is the one interaction that
        genuinely cannot be reported late. */
@@ -152,6 +171,9 @@ export default class GameScene extends Phaser.Scene {
     this.runner.shielded = true;
     Audio.play('sfx_powerup');
     Telemetry.track('pickup', { kind: 'shield' });
+    /* The shield is drawn as the sponsor's energy drink: icon_energy by
+       default, SponsorConfig.brandedIcon in general. */
+    adforge('adEvent', ShieldPickup.icon, 'collected');
   }
 
   onMagnet() {

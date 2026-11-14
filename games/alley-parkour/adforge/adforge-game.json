@@ -1,0 +1,27 @@
+{
+  "name": "Alley Parkour",
+  "engine": "phaser",
+  "sprites": [
+    {
+      "key": "ui_banner_level",
+      "label": "Level banner",
+      "group": "Banners",
+      "file": "sprites/ui_banner_level.png",
+      "asset_type": "banner"
+    },
+    {
+      "key": "ui_banner_sponsor",
+      "label": "Sponsor banner (every 4th level, with slow-mo)",
+      "group": "Banners",
+      "file": "sprites/ui_banner_sponsor.png",
+      "asset_type": "banner"
+    },
+    {
+      "key": "icon_energy",
+      "label": "Energy drink power-up (shield)",
+      "group": "Power-ups",
+      "file": "sprites/icon_energy.png",
+      "asset_type": "drink_bottle"
+    }
+  ]
+}

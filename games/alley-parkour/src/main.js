@@ -7,11 +7,10 @@ import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
 import HudScene from './scenes/HudScene.js';
 
-/* Resolve any dashboard-managed banner/power-up art BEFORE the game
-   exists at all - PreloadScene.preload() reads the result synchronously,
-   so it must already be settled by the time Phaser calls it. Bounded by
-   RemoteAssets' own fetch timeout, so a dead backend costs a few seconds
-   of blank screen at worst, never a hang. */
+/* Resolve AdForge's ads for the game's sprites BEFORE the game exists at
+   all - PreloadScene.preload() loads them synchronously, so the answer must
+   be settled by the time Phaser calls it. Bounded by AdForge's own timeout
+   (~1.5 s, instant from cache after the first run); no AdForge = no wait. */
 bootRemoteAssets().then(() => {
   new Phaser.Game({
     type: Phaser.AUTO,
