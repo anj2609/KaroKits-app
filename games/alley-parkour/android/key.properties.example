@@ -1,0 +1,14 @@
+# Copy this file to `key.properties` (same folder) and fill in your own values.
+#
+# `key.properties` and *.jks / *.keystore are gitignored on purpose - the
+# password in here signs your release builds, and anyone with the keystore
+# plus this password can publish an update pretending to be you.
+#
+# BACK THE KEYSTORE UP SOMEWHERE SAFE. If you lose it you cannot ever ship
+# an update to an app already on the Play Store under this package name;
+# Google will not re-key it for you. Treat it like a passport.
+
+storeFile=alley-parkour.jks
+storePassword=CHANGE_ME
+keyAlias=alleyparkour
+keyPassword=CHANGE_ME

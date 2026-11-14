@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.assetstage/
+*.local
+.DS_Store
+
+# Local env - the backend address is per-machine, see .env.example
+.env
+.env.*
+!.env.example
