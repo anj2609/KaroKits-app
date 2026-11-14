@@ -1,0 +1,192 @@
+{
+  "name": "Brick Breaker",
+  "engine": "phaser",
+  "sprites": [
+    {
+      "key": "brick0",
+      "label": "Blue brick",
+      "group": "Bricks",
+      "file": "sprites/brick0.png",
+      "asset_type": "brick",
+      "variant": "blue"
+    },
+    {
+      "key": "brick1",
+      "label": "Green brick",
+      "group": "Bricks",
+      "file": "sprites/brick1.png",
+      "asset_type": "brick",
+      "variant": "green"
+    },
+    {
+      "key": "brick2",
+      "label": "Purple brick",
+      "group": "Bricks",
+      "file": "sprites/brick2.png",
+      "asset_type": "brick",
+      "variant": "purple"
+    },
+    {
+      "key": "brick3",
+      "label": "Red brick",
+      "group": "Bricks",
+      "file": "sprites/brick3.png",
+      "asset_type": "brick",
+      "variant": "red"
+    },
+    {
+      "key": "brick4",
+      "label": "Orange brick",
+      "group": "Bricks",
+      "file": "sprites/brick4.png",
+      "asset_type": "brick",
+      "variant": "orange"
+    },
+    {
+      "key": "brick5",
+      "label": "Sky blue brick",
+      "group": "Bricks",
+      "file": "sprites/brick5.png",
+      "asset_type": "brick",
+      "variant": "sky"
+    },
+    {
+      "key": "brickCracked0",
+      "label": "Blue brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked0.png",
+      "asset_type": "brick",
+      "variant": "blue",
+      "part": "cracked"
+    },
+    {
+      "key": "brickCracked1",
+      "label": "Green brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked1.png",
+      "asset_type": "brick",
+      "variant": "green",
+      "part": "cracked"
+    },
+    {
+      "key": "brickCracked2",
+      "label": "Purple brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked2.png",
+      "asset_type": "brick",
+      "variant": "purple",
+      "part": "cracked"
+    },
+    {
+      "key": "brickCracked3",
+      "label": "Red brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked3.png",
+      "asset_type": "brick",
+      "variant": "red",
+      "part": "cracked"
+    },
+    {
+      "key": "brickCracked4",
+      "label": "Orange brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked4.png",
+      "asset_type": "brick",
+      "variant": "orange",
+      "part": "cracked"
+    },
+    {
+      "key": "brickCracked5",
+      "label": "Sky blue brick (cracked)",
+      "group": "Bricks",
+      "file": "sprites/brickCracked5.png",
+      "asset_type": "brick",
+      "variant": "sky",
+      "part": "cracked"
+    },
+    {
+      "key": "brickBonus",
+      "label": "Bonus brick",
+      "group": "Bricks",
+      "file": "sprites/brickBonus.png",
+      "asset_type": "brick",
+      "variant": "bonus"
+    },
+    {
+      "key": "brickStone",
+      "label": "Stone brick",
+      "group": "Bricks",
+      "file": "sprites/brickStone.png",
+      "asset_type": "brick",
+      "variant": "stone"
+    },
+    {
+      "key": "paddle",
+      "label": "Paddle",
+      "group": "Paddle",
+      "file": "sprites/paddle.png",
+      "asset_type": "paddle",
+      "variant": "standard"
+    },
+    {
+      "key": "padWide",
+      "label": "Wide paddle",
+      "group": "Paddle",
+      "file": "sprites/padWide.png",
+      "asset_type": "paddle",
+      "variant": "wide"
+    },
+    {
+      "key": "padSticky",
+      "label": "Sticky paddle",
+      "group": "Paddle",
+      "file": "sprites/padSticky.png",
+      "asset_type": "paddle",
+      "variant": "sticky"
+    },
+    {
+      "key": "padCannon",
+      "label": "Cannon paddle",
+      "group": "Paddle",
+      "file": "sprites/padCannon.png",
+      "asset_type": "paddle",
+      "variant": "cannon"
+    },
+    {
+      "key": "padWood",
+      "label": "Wood paddle (shop skin)",
+      "group": "Paddle",
+      "file": "sprites/padWood.png",
+      "asset_type": "paddle",
+      "variant": "wood"
+    },
+    {
+      "key": "ball",
+      "label": "Ball",
+      "group": "Ball",
+      "file": "sprites/ball.png",
+      "asset_type": "ball"
+    },
+    {
+      "key": "rdCoin",
+      "label": "Coin reward",
+      "group": "Rewards",
+      "file": "sprites/rdCoin.png",
+      "asset_type": "coin"
+    },
+    {
+      "key": "rdCrown",
+      "label": "Crown reward",
+      "group": "Rewards",
+      "file": "sprites/rdCrown.png",
+      "asset_type": "crown"
+    },
+    {
+      "key": "rdStar",
+      "label": "Star reward",
+      "group": "Rewards",
+      "file": "sprites/rdStar.png",
+      "asset_type": "star"
+    }
+  ]
+}

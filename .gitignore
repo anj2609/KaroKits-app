@@ -33,3 +33,4 @@ GoogleService-Info.plist
 games/*/.claude/
 games/*/studio-tests/
 games/*/docs/engine-reference/
+keystore.properties

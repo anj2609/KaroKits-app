@@ -1,0 +1,105 @@
+# 🧱 Brick Breaker
+
+**Break every brick across 25 hand-painted levels. No ads. No Wi-Fi. No nonsense.**
+
+Classic brick breaking, built the way it should be. Twenty-five hand-painted levels, a paddle, and a ball. No ads interrupting your run. No account required. No internet connection needed.
+
+Just a game, ready to play.
+
+---
+
+## 🌄 A Journey, Not a Grind
+
+Explore **25 handcrafted levels across five unique regions**, each featuring its own hand-painted landscape.
+
+- **Meadow**
+- **Hollow**
+- **Ember**
+- **Dust**
+- **Heart**
+
+Break through The Stone Circle at dawn, cross Moonlit Hollow under a full moon, and climb towards The Ash Gate through volcanic haze.
+
+Every level offers a new visual experience, not just another colour swap.
+
+## ⭐ Earn Your Stars
+
+There are three stars per level, with **75 stars to collect** across the entire game.
+
+Your stars depend on how many lives you have left when completing a level.
+
+Clearing a level is easy. Clearing it without losing a life is the real challenge.
+
+Earn stars to unlock new regions and progress through the game.
+
+## 🛒 A Shop Worth Saving For
+
+Earn coins by breaking bricks and spend them on upgrades that genuinely change how you play.
+
+| Upgrade | Description |
+|---|---|
+| 🔥 **EMBER** | Cracked bricks shatter in a single hit. |
+| 🧲 **MAGNET** | Your ball curves gently towards the nearest brick. |
+| ⚡ **BOLT** | +10% score and +8% ball speed. |
+| ↔️ **WIDE** | Permanently increases your paddle width. |
+| 🟡 **STICKY** | Catch and re-aim the ball once per life. |
+| 🔫 **CANNON** | Your paddle automatically fires every seven seconds. |
+
+Choose your upgrades wisely and find the playstyle that works for you.
+
+## ⚡ Power-Ups Mid-Rally
+
+Bricks can drop special power-ups during gameplay.
+
+Catch them with your paddle to activate:
+
+- **Laser** – Fire at bricks.
+- **Wide Paddle** – Temporarily increase paddle size.
+- **Slow Time** – Slow down the action.
+- **Extra Life** – Get another chance to finish the level.
+
+Keep your ball alive, catch the right power-ups, and keep breaking bricks.
+
+## 🎮 Built to Feel Right
+
+Every movement is designed to feel precise and responsive.
+
+- Exact thumb-to-paddle tracking.
+- No input lag, easing, or rubber-banding.
+- Smooth **60 FPS** gameplay.
+- Hardware-accelerated graphics.
+- Adaptive layouts for different screen sizes.
+- Proper handling of display cutouts, notches, and gesture navigation bars.
+
+The paddle goes where your thumb goes. Simple as that.
+
+## 🔒 Respects Your Phone
+
+Your game should be yours. Nothing else.
+
+- **No ads**
+- **No analytics**
+- **No tracking**
+- **No sign-in**
+- **No internet permission**
+- **No unnecessary permissions**
+- **Offline gameplay**
+- **Local progress saving**
+
+Your progress stays on your device and nowhere else.
+
+Play on a plane, on the underground, or with mobile data switched off.
+
+**Installed size: Approximately 7 MB.**
+
+## 🕹️ The Experience
+
+Free, complete, and finished.
+
+No subscriptions. No energy systems. No waiting timers. No interruptions.
+
+Just 25 levels, 75 stars, six upgrades, and plenty of bricks to break.
+
+---
+
+**Break some bricks. 🧱**
