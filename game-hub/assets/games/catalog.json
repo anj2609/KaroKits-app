@@ -28,7 +28,7 @@
       "id": "fruit-match",
       "title": "Fruit Match",
       "description": "Swap fruits, make matches, set off colour bombs.",
-      "version": "ebc63324244f6a30",
+      "version": "e1c72504e69ba652",
       "archive": "assets/games/fruit-match.zip",
       "entry": "index.html",
       "icon": "assets/games/icons/fruit-match.png",

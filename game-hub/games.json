@@ -6,7 +6,7 @@
       "title": "Brick Breaker",
       "description": "Smash every brick, chase power-ups and clear the levels.",
       "source": {
-        "path": "D:/brick-breaker"
+        "path": "D:/games/games/brick-breaker"
       },
       "build": [],
       "output": "www",
@@ -20,7 +20,7 @@
       "title": "Alley Parkour",
       "description": "Wall-jump down an endless alley. Dodge, collect, survive.",
       "source": {
-        "path": "D:/AlleyParkour"
+        "path": "D:/games/games/alley-parkour"
       },
       "build": [
         [
@@ -44,7 +44,7 @@
       "title": "Fruit Match",
       "description": "Swap fruits, make matches, set off colour bombs.",
       "source": {
-        "path": "D:/candy-game/Gamedev"
+        "path": "D:/games/games/fruit-match"
       },
       "build": [
         [
@@ -68,7 +68,7 @@
       "title": "Stack Tower",
       "description": "Drop each block just right and build the tallest tower.",
       "source": {
-        "path": "D:/hub-games/stack-tower"
+        "path": "D:/games/games/stack-tower"
       },
       "build": [
         [
@@ -88,7 +88,7 @@
       "title": "Lantern Slash",
       "description": "Slash the festival lanterns. Spare the firecrackers.",
       "source": {
-        "path": "D:/hub-games/slice"
+        "path": "D:/games/games/slice"
       },
       "build": [
         [
@@ -108,7 +108,7 @@
       "title": "Pipe Pour",
       "description": "Slide the café's pipe tiles so the drink pours into the cup.",
       "source": {
-        "path": "D:/hub-games/pipe-pour"
+        "path": "D:/games/games/pipe-pour"
       },
       "build": [
         [
@@ -128,7 +128,7 @@
       "title": "Bounce Court",
       "description": "Flick the ball through a hoop that moves after every basket. Swish to heat up the combo.",
       "source": {
-        "path": "D:/hub-games/bounce-court"
+        "path": "D:/games/games/bounce-court"
       },
       "build": [
         [
@@ -148,7 +148,7 @@
       "title": "Pop Rush",
       "description": "Pop the party balloons before they float away. One thumb, one tap, one point.",
       "source": {
-        "path": "D:/hub-games/pop-rush"
+        "path": "D:/games/games/pop-rush"
       },
       "build": [
         [
