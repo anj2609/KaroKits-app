@@ -14,7 +14,7 @@
  * Call `unlockAudio()` from any user gesture (idempotent; also starts the music loop).
  */
 import * as Phaser from 'phaser';
-import { Store, vibrate } from '../kit';
+import { Store, vibrate, type BackAware } from '../kit';
 import { Sound } from './sound';
 import { DUR, EASE, PAL, tape } from './style';
 
@@ -171,23 +171,22 @@ export function goTo(scene: Phaser.Scene, then: () => void): boolean {
 }
 
 /**
- * Back handling for a scene: Escape and the hub's back button (`hub-back` on game.events,
- * see wireHub) call `fn` while this scene is running (not paused). Cleans up on shutdown.
+ * Back handling for a scene, through the kit (which owns Android's Back and Escape): while this
+ * scene is the top running scene, Back calls `fn`. Scenes without it get the kit's default (back to
+ * the title; on the title the hub's own "Leave game?" dialog).
  */
 export function onBack(scene: Phaser.Scene, fn: () => void): void {
-  const h = (): void => {
+  (scene as Phaser.Scene & BackAware).onBack = () => {
     if (scene.scene.isActive()) fn();
+    return true;
   };
-  scene.game.events.on('hub-back', h);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.game.events.off('hub-back', h));
-  scene.input.keyboard?.on('keydown-ESC', fn);
 }
 
 let wired = false;
 
 /**
  * Hub wiring (call once, from boot): mute on hub pause / kit `hub-pause`, unmute on resume,
- * and forward the hub's back button as `hub-back` on game.events. Guarded outside the hub.
+ * (Back is the kit's: see onBack.) Guarded outside the hub.
  */
 export function wireHub(game: Phaser.Game): void {
   if (wired) return;
@@ -195,7 +194,6 @@ export function wireHub(game: Phaser.Game): void {
   const hub = window.GameHub;
   hub?.on?.('pause', () => sound.mute(true));
   hub?.on?.('resume', () => sound.mute(false));
-  hub?.on?.('backButton', () => game.events.emit('hub-back'));
   game.events.on('hub-pause', () => sound.mute(true));
   game.events.on('hub-resume', () => sound.mute(false));
 }

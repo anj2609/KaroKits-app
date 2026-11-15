@@ -156,9 +156,11 @@ class Pause extends Phaser.Scene {
     const panel = this.add.container(W / 2, H / 2);
     panel.add(roundedPanel(this, 0, 0, 520, 520, 0xffffff, 1, 40));
     panel.add(text(this, 0, -180, 'PAUSED', 56, t.ink, '#00000000'));
-    panel.add(button(this, 0, -50, 'RESUME', () => this.resume(), { fill: t.primary, edge: t.primaryDark, w: 380, h: 104, size: 44 }));
-    panel.add(button(this, 0, 75, 'RESTART', () => kit.restart(this), { fill: 0x7a86c8, edge: 0x56609c, w: 320, h: 88, size: 36 }));
-    panel.add(button(this, 0, 180, 'HOME', () => kit.home(this), { fill: 0xb7bdd8, edge: 0x8a90b8, w: 260, h: 80, size: 32 }));
+    // Resume, Restart and Home the same size (hub-rules: equal pause buttons): Resume in the main colour,
+    // the others in one secondary colour
+    panel.add(button(this, 0, -62, 'RESUME', () => this.resume(), { fill: t.primary, edge: t.primaryDark, w: 380, h: 104, size: 44 }));
+    panel.add(button(this, 0, 60, 'RESTART', () => kit.restart(this), { fill: 0xb7bdd8, edge: 0x8a90b8, w: 380, h: 104, size: 44 }));
+    panel.add(button(this, 0, 182, 'HOME', () => kit.home(this), { fill: 0xb7bdd8, edge: 0x8a90b8, w: 380, h: 104, size: 44 }));
     panel.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: panel, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Escape' || e.code === 'KeyP') this.resume(); };

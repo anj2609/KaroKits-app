@@ -12,7 +12,7 @@ import { createRun, step, tap, type RunState } from './rules';
 import { STR } from './strings';
 import { settingsToggles } from './toggles';
 import {
-  GOLD, INK, INK_CSS, MISPRINT, TEXT_SIZE, buzz, createConfetti, drawBalloonFrame as drawFrame, grainOverlay, iconButton, label, lifeMark, loadSave,
+  BUTTON_SIZE, GOLD, INK, INK_CSS, MISPRINT, TEXT_SIZE, buzz, createConfetti, drawBalloonFrame as drawFrame, grainOverlay, iconButton, label, lifeMark, loadSave,
   mainButton, saveSave, secondaryButton, sound, ticketPanel,
   type Confetti, type LifeMark, type MisprintText, type UIButton,
 } from './style';
@@ -38,15 +38,6 @@ const HUD_STRIP_H = 120;
 
 /** One pooled balloon image and the balloon id it shows (-1 = free). */
 interface Slot { img: Phaser.GameObjects.Image; id: number; stamp: number; color: number }
-
-/** The Play scene currently running, for the hub's backButton (registered once per page). */
-let activePlay: Play | null = null;
-let backHooked = false;
-function hookBackButton(): void {
-  if (backHooked) return;
-  backHooked = true;
-  window.GameHub?.on?.('backButton', () => activePlay?.openPause(true));
-}
 
 /** Scene 'play'. */
 export class Play extends Phaser.Scene {
@@ -157,17 +148,13 @@ export class Play extends Phaser.Scene {
       if (this.paused || this.ended || over.length > 0) return;
       this.onTap(p.x, p.y);
     });
-    this.input.keyboard?.on('keydown-ESC', () => this.togglePause());
     this.input.keyboard?.on('keydown-P', () => this.togglePause());
 
     // ----- hub lifecycle -----
     const onHubPause = () => this.openPause(false);
     this.game.events.on('hub-pause', onHubPause);
-    activePlay = this;
-    hookBackButton();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off('hub-pause', onHubPause);
-      if (activePlay === this) activePlay = null;
       sound.stopMusic();
       sound.setMusicTempo(1);
       this.confetti.destroy();
@@ -424,6 +411,12 @@ export class Play extends Phaser.Scene {
   // Pause overlay
   // -------------------------------------------------------------------------------------------
 
+  /** Android's Back (and Escape), from the kit: opens the pause ticket ("Leave game?"), or resumes. */
+  onBack(): boolean {
+    if (this.paused) this.closePause(); else this.openPause(true);
+    return true;
+  }
+
   private togglePause(): void {
     if (this.paused) this.closePause(); else this.openPause(false);
   }
@@ -441,12 +434,13 @@ export class Play extends Phaser.Scene {
     panel.add(label(this, 0, -215, fromBack ? STR.leaveGame : STR.paused, { size: TEXT_SIZE.heading, color: INK_CSS.grape }));
     const resume = mainButton(this, w / 2, cy - 80, STR.resume, () => this.closePause());
     const leaveLabel = fromBack ? STR.leave : STR.home;
+    // Resume and Home/Leave are the same size (hub-rules: equal pause buttons), main and secondary colours
     const home = secondaryButton(this, w / 2, cy + 50, leaveLabel, () => {
       sound.resume();
       if (!this.ended) runEnd(this.state.score, this.state.elapsed * 1000, 'quit');
       if (fromBack && inHub()) exitToHub();
       else this.scene.start('title');
-    });
+    }, BUTTON_SIZE.main);
     resume.container.setDepth(DEPTH.overlay + 2);
     home.container.setDepth(DEPTH.overlay + 2);
     const toggles = settingsToggles(this, w / 2, cy + 180, DEPTH.overlay + 2);

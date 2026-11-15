@@ -1,12 +1,12 @@
 /**
  * Title (key `title`): the match-day poster. Court with mural, stacked "BOUNCE / COURT",
  * the ball idle-bouncing inside its hi-vis ring, BEST on a taped card, PLAY, and icon
- * buttons for settings and sound. Back / Escape asks "Leave game?". Space / Enter plays.
+ * buttons for settings and sound. Back / Escape: the kit asks with the hub's own "Leave game?"
+ * dialog (no handler here). Space / Enter plays.
  * Layout is relative to the floor line (H - 200) and the top edge, so it fits 720x1000 up.
  */
 import * as Phaser from 'phaser';
-import { exitToHub } from '../kit';
-import { STR, drawCourt, fadeIn, goTo, onBack, save, sound, unlockAudio } from './shared';
+import { STR, drawCourt, fadeIn, goTo, save, sound, unlockAudio } from './shared';
 import {
   CSS,
   DUR,
@@ -19,7 +19,6 @@ import {
   label,
   mainButton,
   panel,
-  secondaryButton,
   slideIn,
   stamp,
   title,
@@ -35,14 +34,13 @@ const BOUNCE_MS = 380;
 /** Title scene. */
 export class Title extends Phaser.Scene {
   /** Public state for the checks. */
-  state = { best: 0, confirm: false };
+  state = { best: 0 };
 
   private ball!: Phaser.GameObjects.Image;
   private ring!: Phaser.GameObjects.Graphics;
   private shadow!: Phaser.GameObjects.Ellipse;
   private floorY = 0;
   private soundBtn!: StyleButton;
-  private confirm: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super('title');
@@ -50,8 +48,7 @@ export class Title extends Phaser.Scene {
 
   create(): void {
     const W = this.scale.width;
-    this.state = { best: save.data.best, confirm: false };
-    this.confirm = null;
+    this.state = { best: save.data.best };
     // Floor up: PLAY band (F-136..F-6), 10 px gap, whole mural (bottom frame at F-146), title above.
     const H = this.scale.height;
     const F0 = H - 200;
@@ -106,7 +103,6 @@ export class Title extends Phaser.Scene {
     this.input.once(Phaser.Input.Events.POINTER_DOWN, () => unlockAudio());
     this.input.keyboard?.on('keydown-SPACE', () => this.start());
     this.input.keyboard?.on('keydown-ENTER', () => this.start());
-    onBack(this, () => (this.confirm ? this.closeConfirm() : this.openConfirm()));
     this.events.on(Phaser.Scenes.Events.RESUME, () => this.refreshSound());
   }
 
@@ -146,14 +142,12 @@ export class Title extends Phaser.Scene {
   }
 
   private start(): void {
-    if (this.confirm) return;
     unlockAudio();
     sound.tap();
     goTo(this, () => this.scene.start('play'));
   }
 
   private openSettings(): void {
-    if (this.confirm) return;
     unlockAudio();
     sound.tap();
     this.scene.launch('settings', { from: 'title' });
@@ -173,42 +167,5 @@ export class Title extends Phaser.Scene {
 
   private refreshSound(): void {
     this.soundBtn.setToggled(save.data.sfx || save.data.music);
-  }
-
-  /** "Leave game?" card over a dim; LEAVE exits to the hub, STAY closes. */
-  private openConfirm(): void {
-    if (this.confirm) return;
-    sound.tap();
-    const W = this.scale.width;
-    const H = this.scale.height;
-    const root = this.add.container(0, 0).setDepth(500);
-    const dim = this.add.rectangle(0, 0, W, H, PAL.asphalt, 0.7).setOrigin(0, 0).setInteractive();
-    dim.setAlpha(0);
-    this.tweens.add({ targets: dim, alpha: 1, duration: DUR.slide, ease: EASE.out });
-    const card = panel(this, W / 2, H / 2, 560, 420, { halftone: true });
-    card.add(label(this, 0, -130, STR.leaveAsk, SIZE.heading, { color: CSS.yellow, stroke: 6, squeeze: true }));
-    const yes = mainButton(this, 0, 0, STR.leave, () => {
-      sound.tap();
-      exitToHub();
-      this.closeConfirm();
-    });
-    const no = secondaryButton(this, 0, 130, STR.stay, () => {
-      sound.tap();
-      this.closeConfirm();
-    });
-    card.add([yes, no]);
-    root.add([dim, card]);
-    slideIn(this, card, 'right');
-    this.confirm = root;
-    this.state.confirm = true;
-  }
-
-  private closeConfirm(): void {
-    const c = this.confirm;
-    if (!c) return;
-    this.confirm = null;
-    this.state.confirm = false;
-    this.tweens.add({ targets: c, alpha: 0, duration: DUR.wipeOut, ease: EASE.in });
-    this.time.delayedCall(DUR.wipeOut, () => c.destroy());
   }
 }

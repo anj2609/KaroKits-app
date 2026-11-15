@@ -6,10 +6,12 @@
 //   play          the top running scene object
 //   press(code)   / hold(code, on): real key events (Phaser's keyboard and window listeners get them)
 //   tap(x, y)     / swipe([[x, y], ...]): pointer events at game coordinates (0..W, 0..H)
+//   back()        press Android's back button as the hub would; exited: true once the game asked to leave
 //   step(n)       with ?manual=1 the loop sleeps and only step() advances it, n 60 Hz frames
 // Players never see any of it.
 import type * as Phaser from 'phaser';
 import { manual } from '../hook';
+import { pressBack } from './hub';
 
 let stateSource: (() => unknown) | null = null;
 
@@ -51,6 +53,8 @@ export function installHook(g: Phaser.Game): void {
     get play() { return top(); },
     press(code: string) { key('keydown', code); key('keyup', code); },
     hold(code: string, on: boolean) { key(on ? 'keydown' : 'keyup', code); },
+    back() { pressBack(); if (manual) step(1); },
+    get exited() { return Boolean(window.__hubExited); },
     step,
     tap(x: number, y: number) { pointer('pointerdown', x, y); if (manual) step(1); pointer('pointerup', x, y); },
     swipe(points: [number, number][]) {

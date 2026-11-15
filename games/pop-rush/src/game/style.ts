@@ -352,9 +352,13 @@ export function mainButton(scene: Phaser.Scene, x: number, y: number, text: stri
   }, [txt], onTap, { setText: (t) => txt.setText(t) });
 }
 
-/** Secondary action: paper face 300 x 96, 14 px corners, grape 4 px outline, grape label, grape misprint. */
-export function secondaryButton(scene: Phaser.Scene, x: number, y: number, text: string, onTap: () => void): UIButton {
-  const { w, h } = BUTTON_SIZE.secondary;
+/** Secondary action: paper face 300 x 96 (or `size`, e.g. the main size beside a main button in the pause
+ *  ticket), 14 px corners, grape 4 px outline, grape label, grape misprint. */
+export function secondaryButton(
+  scene: Phaser.Scene, x: number, y: number, text: string, onTap: () => void,
+  size: { readonly w: number; readonly h: number } = BUTTON_SIZE.secondary,
+): UIButton {
+  const { w, h } = size;
   const txt = makeText(scene, 0, -2, text, { size: TEXT_SIZE.button, color: INK_CSS.grape });
   return buildButton(scene, x, y, {
     w, h,

@@ -161,6 +161,25 @@
       "port": 47808,
       "orientation": "portrait",
       "color": "#00897B"
+    },
+    {
+      "id": "popcorn-panic",
+      "title": "Popcorn Panic",
+      "description": "Tap same-colour kernel groups to pop them into the bucket before the hot pan pops them for you.",
+      "source": {
+        "path": "D:/games/games/popcorn-panic"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "port": 47809,
+      "orientation": "portrait",
+      "color": "#4A0E1C"
     }
   ]
 }

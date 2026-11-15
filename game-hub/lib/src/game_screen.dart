@@ -142,7 +142,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     } catch (_) {
       return;
     }
-    if (msg['type'] == 'exit') _leave();
+    switch (msg['type']) {
+      case 'exit':
+        _leave();
+      case 'askLeave':
+        // The game's home screen got Back: ask with the hub's own dialog, as for any game.
+        _askLeave();
+    }
   }
 
   void _leave() {
@@ -195,8 +201,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       return _emit('backButton', {'canGoBack': false});
     }
     _lastBack = null;
+    await _askLeave();
+  }
 
-    if (!mounted) return;
+  bool _asking = false;
+
+  /// The hub's "Leave (game title)?" dialog, the same for every game: on Back when the game does not
+  /// handle Back itself, and when a game asks for it (GameHub.askLeave(), Back on its home screen).
+  /// "Keep playing" resumes the game, "Back to hub" leaves.
+  Future<void> _askLeave() async {
+    if (!mounted || _leaving || _asking) return;
+    _asking = true;
     _setActive(false); // pause while asking
     final leave = await showDialog<bool>(
       context: context,
@@ -209,6 +224,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ],
       ),
     );
+    _asking = false;
     if (leave == true) {
       _leave();
     } else {

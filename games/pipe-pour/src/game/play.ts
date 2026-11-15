@@ -98,11 +98,21 @@ export class Play extends Phaser.Scene {
     });
 
     const onHubPause = () => { if (this.scene.isActive() && !this.state.solved) { this.scene.pause(); this.scene.launch('pause', { level }); } };
+    this.openPause = onHubPause;
     this.game.events.on('hub-pause', onHubPause);
     this.events.once('shutdown', () => this.game.events.off('hub-pause', onHubPause));
 
     if (level === 0 && !progress.tutorialSeen) this.showTutorial();
     this.cameras.main.fadeIn(180, 0xfb, 0xf3, 0xe6);
+  }
+
+  /** Opens the pause screen (the hub going to the background, or Back). */
+  private openPause: () => void = () => {};
+
+  /** Android's Back (and Escape), from the kit: the pause screen; the pause screen's own Back resumes. */
+  onBack(): boolean {
+    this.openPause();
+    return true;
   }
 
   update(_time: number, delta: number) {

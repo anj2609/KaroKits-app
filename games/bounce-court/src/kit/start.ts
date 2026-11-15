@@ -8,7 +8,7 @@
 // belongs to the game itself, designed from its own brief and art bible. See KIT.md.
 import * as Phaser from 'phaser';
 import { startAdForge } from './adforge';
-import { watchLifecycle } from './hub';
+import { watchBack, watchLifecycle } from './hub';
 import { installHook } from './testing';
 
 /** Game width in game units. Every game is portrait and 720 wide; draw in these units. */
@@ -21,6 +21,9 @@ export interface GameSetup {
   id: string;
   /** The game's own scenes, first one starts. Name them as you like. */
   scenes: Phaser.Types.Scenes.SceneType[];
+  /** The game's home scene (normally the title). Back there asks to leave to the hub (the hub's own
+   *  dialog); Back anywhere else comes back here unless the scene handles it with onBack(). Default 'title'. */
+  home?: string;
   /** Page/canvas colour behind the game while it loads. */
   background?: string;
   /** Extra Phaser config (physics, render options...). */
@@ -47,6 +50,7 @@ export async function startGame(setup: GameSetup): Promise<Phaser.Game> {
     scene: setup.scenes,
   });
   watchLifecycle(game);
+  watchBack(game, setup.home ?? 'title');
   installHook(game);
   return game;
 }

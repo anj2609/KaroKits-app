@@ -9,6 +9,9 @@
  *
  * Games written for the hub can also use window.GameHub directly:
  *   GameHub.exit()          leave the game
+ *   GameHub.askLeave()      ask the player with the hub's own "Leave <game>?" dialog
+ *                           (Keep playing resumes the game, Back to hub leaves); used by
+ *                           games on Back on their home screen
  *   GameHub.on(event, cb)   'pause' | 'resume' | 'backButton'
  */
 (function () {
@@ -63,6 +66,7 @@
 
   window.GameHub = {
     exit: App.exitApp,
+    askLeave: function () { post({ type: 'askLeave' }); return Promise.resolve(); },
     on: function (event, cb) { return on(event, cb); },
     // Called from Flutter.
     _emit: emit,

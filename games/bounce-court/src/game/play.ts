@@ -23,7 +23,7 @@ import {
   CSS, EASE, MOTION, NET_ALPHA, PAL, SIZE, callout, comboMeter, iconButton, label, scoreboard, slab,
   type ComboMeter, type Scoreboard, type StyleButton,
 } from './style';
-import { buzz, drawCourt, save, sound, unlockAudio } from './shared';
+import { buzz, drawCourt, onBack, save, sound, unlockAudio } from './shared';
 
 /** The public state the checks read every frame. */
 export interface PlayState {
@@ -176,7 +176,7 @@ export class Play extends Phaser.Scene {
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
-    this.input.keyboard?.on('keydown-ESC', () => this.openPause());
+    onBack(this, () => this.openPause()); // Android's Back and Escape (kit): the pause overlay
     this.input.keyboard?.on('keydown-P', () => this.openPause());
     const onHubPause = (): void => this.openPause();
     this.game.events.on('hub-pause', onHubPause);

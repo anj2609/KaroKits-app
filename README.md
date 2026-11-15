@@ -10,3 +10,12 @@ The Game Hub app and every game in it.
 
 Ads and analytics come from AdForge (separate repo, `adforge`); every game reaches it only through the AdForge game SDK
 copied to `game-hub/assets/hub/adforge.js`.
+
+## Put the hub on a phone
+
+Plug the phone in (USB debugging on), then from `game-hub/`:
+
+    python tool/install_hub.py          # packs every game, builds the hub, installs and opens it (AdForge over Wi-Fi)
+    python tool/install_hub.py --usb    # AdForge through the USB cable instead
+
+It uses the Flutter SDK as installed and never changes it.

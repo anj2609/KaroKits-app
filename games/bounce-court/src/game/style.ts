@@ -580,11 +580,14 @@ export class StyleButton extends Phaser.GameObjects.Container {
   private readonly bh: number;
   private readonly onTap: () => void;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, kind: ButtonKind, onTap: () => void, text?: string, icon?: IconName) {
+  constructor(
+    scene: Phaser.Scene, x: number, y: number, kind: ButtonKind, onTap: () => void, text?: string, icon?: IconName,
+    size?: { readonly w: number; readonly h: number },
+  ) {
     super(scene, x, y);
     this.kind = kind;
-    this.bw = BUTTON[kind].w;
-    this.bh = BUTTON[kind].h;
+    this.bw = size?.w ?? BUTTON[kind].w;
+    this.bh = size?.h ?? BUTTON[kind].h;
     this.onTap = onTap;
     this.icon = icon;
 
@@ -821,9 +824,13 @@ export function mainButton(scene: Phaser.Scene, x: number, y: number, text: stri
   return new StyleButton(scene, x, y, 'main', onTap, text);
 }
 
-/** Secondary button: night-concrete 300 x 96 parallelogram, 4 px chalk outline, chalk label. */
-export function secondaryButton(scene: Phaser.Scene, x: number, y: number, text: string, onTap: () => void): StyleButton {
-  return new StyleButton(scene, x, y, 'secondary', onTap, text);
+/** Secondary button: night-concrete 300 x 96 parallelogram (or `size`, e.g. BUTTON.main beside a main button
+ *  in the pause overlay), 4 px chalk outline, chalk label. */
+export function secondaryButton(
+  scene: Phaser.Scene, x: number, y: number, text: string, onTap: () => void,
+  size?: { readonly w: number; readonly h: number },
+): StyleButton {
+  return new StyleButton(scene, x, y, 'secondary', onTap, text, undefined, size);
 }
 
 /**

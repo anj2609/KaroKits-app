@@ -383,7 +383,8 @@ export class StackPlay extends Phaser.Scene {
       const panel = roundedPanel(this, W / 2, H / 2, 500, 460, 0xffffff, 1, 40);
       const title = text(this, W / 2, H / 2 - 150, 'PAUSED', 64, kit.def.theme.ink, '#00000000');
       const resume = button(this, W / 2, H / 2 - 10, 'RESUME', () => this.setPaused(false), { fill: kit.def.theme.primary, edge: kit.def.theme.primaryDark, w: 380, h: 110, size: 46 });
-      const home = button(this, W / 2, H / 2 + 120, 'HOME', () => kit.home(this), { fill: 0xb7bdd8, edge: 0x8a90b8, w: 260, h: 84, size: 34 });
+      // Resume and Home the same size (hub-rules: equal pause buttons), main and secondary colours
+      const home = button(this, W / 2, H / 2 + 125, 'HOME', () => kit.home(this), { fill: 0xb7bdd8, edge: 0x8a90b8, w: 380, h: 110, size: 46 });
       this.pauseLayer = this.add.container(0, 0, [dim, panel, title, resume, home]).setScrollFactor(0).setDepth(5000);
       pop(this, title);
     } else {

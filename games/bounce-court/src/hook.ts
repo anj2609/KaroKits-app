@@ -24,6 +24,10 @@ export interface GameHook {
   hold(code: string, on: boolean): void;
   /** Runs n steps of the game, then draws unless draw is false. */
   step(n?: number, draw?: boolean): void;
+  /** Presses Android's back button as the Game Hub would. */
+  back?(): void;
+  /** True once the game asked to leave to the hub. */
+  readonly exited?: boolean;
   /** The core loop's log: the loop() steps (act, result, reward). A check empties it after each step. */
   readonly events?: unknown[];
 }

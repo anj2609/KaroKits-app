@@ -1,6 +1,6 @@
 // KIT CORE. Everything a game imports from the kit.
 export { startGame, currentGameId, W, H, type GameSetup } from './start';
 export { hasAd, type AdForgeApi } from './adforge';
-export { inHub, exitToHub } from './hub';
+export { inHub, exitToHub, type BackAware } from './hub';
 export { Store, vibrate } from './save';
 export { exposeState } from './testing';
