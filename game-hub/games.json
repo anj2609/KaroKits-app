@@ -161,6 +161,25 @@
       "port": 47808,
       "orientation": "portrait",
       "color": "#00897B"
+    },
+    {
+      "id": "rare-answer-dive",
+      "title": "Rare Answer Dive",
+      "description": "Tap the right answers as bubbles rise; rare answers dive your sub deepest.",
+      "source": {
+        "path": "D:/games/games/rare-answer-dive"
+      },
+      "build": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "output": "dist",
+      "port": 47809,
+      "orientation": "portrait",
+      "color": "#FFD23F"
     }
   ]
 }

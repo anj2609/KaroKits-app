@@ -94,6 +94,17 @@
       "port": 47808,
       "orientation": "portrait",
       "color": "#00897B"
+    },
+    {
+      "id": "rare-answer-dive",
+      "title": "Rare Answer Dive",
+      "description": "Tap the right answers as bubbles rise; rare answers dive your sub deepest.",
+      "version": "ffb82d5e365a8cd4",
+      "archive": "assets/games/rare-answer-dive.zip",
+      "entry": "index.html",
+      "port": 47809,
+      "orientation": "portrait",
+      "color": "#FFD23F"
     }
   ]
 }

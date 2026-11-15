@@ -1,0 +1,11 @@
+{
+  "name": "Rare Answer Dive",
+  "engine": "phaser",
+  "themes": ["ocean", "trivia"],
+  "sprites": [
+    { "key": "balloon", "label": "Answer bubble", "group": "Pieces", "file": "sprites/balloon.png", "asset_type": "balloon" },
+    { "key": "gem", "label": "Treasure gem", "group": "Collectibles", "file": "sprites/gem.png", "asset_type": "gem" },
+    { "key": "mascot", "label": "Sub pilot", "group": "Characters", "file": "sprites/mascot.png", "asset_type": "mascot" },
+    { "key": "lantern", "label": "Sub lamp", "group": "Props", "file": "sprites/lantern.png", "asset_type": "lantern" }
+  ]
+}
