@@ -475,7 +475,7 @@ class _GamesTab extends StatelessWidget {
               maxCrossAxisExtent: 220,
               mainAxisSpacing: 22,
               crossAxisSpacing: 16,
-              childAspectRatio: 0.74,
+              childAspectRatio: 0.78,
             ),
             itemCount: games.length,
             itemBuilder: (_, i) {
@@ -485,11 +485,12 @@ class _GamesTab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
+                    // The game's icon fills the whole card.
+                    Flexible(
+                      child: AspectRatio(
+                        aspectRatio: 1,
                         child: LayoutBuilder(
-                          builder: (_, c) => _GameArt(game: g, iconSize: c.maxWidth * 0.56),
+                          builder: (_, c) => GameIcon(game: g, size: c.maxWidth, radius: 22),
                         ),
                       ),
                     ),
