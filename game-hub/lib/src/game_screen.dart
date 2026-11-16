@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   GameEntry get game => widget.game;
 
+  /// An iPhone has no Back button, so the hub shows its own Back above every game (see build).
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
   @override
   void initState() {
     super.initState();
@@ -47,7 +51,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
     // Not immersive: the status bar and the navigation buttons stay visible and the game sits between
     // them (see the SafeArea in build), so they can never slide over a game's buttons or score.
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    // On iPhone the status bar gives way to the hub's own bar with Back (the strip beside the camera).
+    if (_ios) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom]);
+    } else {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     _start();
   }
@@ -234,6 +243,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // iPhone: a bar at least 44 pt tall above the game for the hub's Back (the camera strip on newer phones).
+    final hubBar = _ios ? math.max(MediaQuery.viewPaddingOf(context).top, 44.0) : 0.0;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -244,7 +255,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (_controller != null) SafeArea(child: WebViewWidget(controller: _controller!)),
+            if (_controller != null)
+              Padding(
+                padding: EdgeInsets.only(top: hubBar),
+                child: SafeArea(top: !_ios, child: WebViewWidget(controller: _controller!)),
+              ),
+            // The hub's Back, the same for every game: Android has its Back button, an iPhone has this.
+            if (_ios && _phase == _Phase.ready)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: hubBar,
+                child: Align(
+                  alignment: const Alignment(-1, 0.15),
+                  child: _HubBackButton(onTap: _askLeave),
+                ),
+              ),
             if (_phase != _Phase.ready)
               _LoadingOverlay(
                 game: game,
@@ -255,6 +282,43 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 onClose: _leave,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The hub's Back above a game on iPhone: asks "Leave (game title)?" like Android's Back on a game's home screen.
+class _HubBackButton extends StatelessWidget {
+  const _HubBackButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 14),
+      child: Semantics(
+        button: true,
+        label: 'Back to hub',
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.only(left: 6, right: 14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.chevron_left_rounded, color: Colors.white, size: 24),
+                Text('Hub', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
         ),
       ),
     );
