@@ -158,6 +158,7 @@
         ]
       ],
       "output": "dist",
+      "icon": "icon.png",
       "port": 47808,
       "orientation": "portrait",
       "color": "#00897B"
@@ -177,6 +178,7 @@
         ]
       ],
       "output": "dist",
+      "icon": "icon.png",
       "port": 47809,
       "orientation": "portrait",
       "color": "#FFD23F"

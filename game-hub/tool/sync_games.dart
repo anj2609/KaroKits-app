@@ -58,13 +58,11 @@ Future<void> main(List<String> args) async {
     }
 
     final version = _pack(id, out);
-    final icon = game['icon'] as String?;
-    if (icon != null) {
-      final iconSrc = File(p.join(src, icon));
-      if (!iconSrc.existsSync()) _fail('$id: icon $icon not found');
-      Directory(p.join(assetsDir, 'icons')).createSync(recursive: true);
-      iconSrc.copySync(p.join(assetsDir, 'icons', '$id${p.extension(icon)}'));
-    }
+    final icon = game['icon'] as String;
+    final iconSrc = File(p.join(src, icon));
+    if (!iconSrc.existsSync()) _fail('$id: icon $icon not found');
+    Directory(p.join(assetsDir, 'icons')).createSync(recursive: true);
+    iconSrc.copySync(p.join(assetsDir, 'icons', '$id${p.extension(icon)}'));
     catalog.add(_entry(game, version));
   }
 
@@ -106,6 +104,9 @@ void _validate(List<Map<String, dynamic>> games) {
     // AND stable across releases - changing one wipes that game's saves.
     if (!ports.add(port)) _fail('$id: port $port already used by another game');
     if (g['source'] is! Map) _fail('$id: source must be {"git": url} or {"path": dir}');
+    // Every game has its own picture on the hub's cards; without one the hub could only show the
+    // title's first letter. Studio games draw it as icon.png (kit tools/icon_kit.py).
+    if (g['icon'] is! String) _fail('$id: "icon" (the game\'s app icon, e.g. "icon.png") is required');
   }
 }
 

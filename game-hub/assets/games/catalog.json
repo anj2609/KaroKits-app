@@ -91,6 +91,7 @@
       "version": "7b5b3e73c5efc97e",
       "archive": "assets/games/pop-rush.zip",
       "entry": "index.html",
+      "icon": "assets/games/icons/pop-rush.png",
       "port": 47808,
       "orientation": "portrait",
       "color": "#00897B"
@@ -102,6 +103,7 @@
       "version": "ffb82d5e365a8cd4",
       "archive": "assets/games/rare-answer-dive.zip",
       "entry": "index.html",
+      "icon": "assets/games/icons/rare-answer-dive.png",
       "port": 47809,
       "orientation": "portrait",
       "color": "#FFD23F"
