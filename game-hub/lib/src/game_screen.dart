@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -47,8 +48,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _ => <DeviceOrientation>[],
     });
     // Not immersive: the navigation buttons stay visible and the game sits above them (see the SafeArea in
-    // build), so they can never slide over a game's buttons or score. The status bar gives way to the hub's
-    // own bar with Back (the strip beside the camera), on Android and iPhone alike.
+    // build), so they can never slide over a game's buttons or score. The status bar is hidden; the game starts
+    // below the camera, with the hub's round button floating over it (_FloatingHubButton), on Android and iPhone alike.
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom]);
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     _start();
@@ -236,8 +237,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // A bar at least 44 pt tall above the game for the hub's Back (the camera strip on newer phones).
-    final hubBar = math.max(MediaQuery.viewPaddingOf(context).top, 44.0);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -248,23 +247,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (_controller != null)
-              Padding(
-                padding: EdgeInsets.only(top: hubBar),
-                child: SafeArea(top: false, child: WebViewWidget(controller: _controller!)),
-              ),
+            if (_controller != null) SafeArea(child: WebViewWidget(controller: _controller!)),
             // The hub's Back, the same for every game and on every phone (Android's own Back works too).
-            if (_phase == _Phase.ready)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: hubBar,
-                child: Align(
-                  alignment: const Alignment(-1, 0.15),
-                  child: _HubBackButton(onTap: _askLeave),
-                ),
-              ),
+            if (_phase == _Phase.ready) SafeArea(child: _FloatingHubButton(onTap: _askLeave)),
             if (_phase != _Phase.ready)
               _LoadingOverlay(
                 game: game,
@@ -281,40 +266,103 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 }
 
-/// The hub's Back above a game: asks "Leave (game title)?" like Android's Back on a game's home screen.
-class _HubBackButton extends StatelessWidget {
-  const _HubBackButton({required this.onTap});
+/// The hub's round button floating over every game: asks "Leave (game title)?" like Android's Back on a game's
+/// home screen. Players can drag it out of the way; it snaps to the nearer side and the hub remembers where, for
+/// every game. Only the button takes touches; the rest of the screen goes to the game.
+class _FloatingHubButton extends StatefulWidget {
+  const _FloatingHubButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
+  State<_FloatingHubButton> createState() => _FloatingHubButtonState();
+}
+
+class _FloatingHubButtonState extends State<_FloatingHubButton> {
+  static const _size = 44.0;
+  static const _margin = 8.0;
+  static const _rightKey = 'hub_button_right';
+  static const _yKey = 'hub_button_y';
+
+  bool _right = false;
+  double _y = 0.3; // how far down the free height, 0 (top) to 1 (bottom)
+  Offset? _drag; // top-left while being dragged
+  Offset? _down, _from; // where the touch and the button started
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _right = prefs.getBool(_rightKey) ?? false;
+      _y = (prefs.getDouble(_yKey) ?? 0.3).clamp(0.0, 1.0);
+    });
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_rightKey, _right);
+    await prefs.setDouble(_yKey, _y);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 14),
-      child: Semantics(
-        button: true,
-        label: 'Back to hub',
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: 34,
-            padding: const EdgeInsets.only(left: 6, right: 14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.chevron_left_rounded, color: Colors.white, size: 24),
-                Text('Hub', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-              ],
+    return LayoutBuilder(builder: (context, box) {
+      final maxX = box.maxWidth - _size - _margin;
+      final maxY = math.max(_margin, box.maxHeight - _size - _margin);
+      final pos = _drag ?? Offset(_right ? maxX : _margin, _margin + _y * (maxY - _margin));
+      return Stack(children: [
+        AnimatedPositioned(
+          duration: _drag == null ? const Duration(milliseconds: 180) : Duration.zero,
+          curve: Curves.easeOut,
+          left: pos.dx,
+          top: pos.dy,
+          // Raw touches, not a GestureDetector: over the game's web view on iPhone a tap recognizer never wins.
+          child: Listener(
+            onPointerDown: (e) {
+              _down = e.position;
+              _from = pos;
+            },
+            onPointerMove: (e) {
+              final moved = e.position - _down!;
+              if (_drag == null && moved.distance < 8) return; // still a tap
+              setState(() => _drag =
+                  Offset((_from!.dx + moved.dx).clamp(_margin, maxX), (_from!.dy + moved.dy).clamp(_margin, maxY)));
+            },
+            onPointerUp: (_) {
+              if (_drag == null) return widget.onTap();
+              setState(() {
+                _right = _drag!.dx + _size / 2 > box.maxWidth / 2;
+                _y = maxY > _margin ? (_drag!.dy - _margin) / (maxY - _margin) : 0;
+                _drag = null;
+              });
+              _save();
+            },
+            onPointerCancel: (_) => setState(() => _drag = null),
+            child: Semantics(
+              button: true,
+              label: 'Back to hub',
+              child: Container(
+                width: _size,
+                height: _size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black.withValues(alpha: 0.45),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 2))],
+                ),
+                child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 22),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      ]);
+    });
   }
 }
 
