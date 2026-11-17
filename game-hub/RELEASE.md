@@ -42,3 +42,10 @@ Raise `version:` in `pubspec.yaml` (and `hubVersion` in `lib/src/analytics.dart`
 The app's permanent IDs are `com.gamehub.game_hub` (Play Store) and `com.gamehub.gameHub` (App Store); once
 released they can never change. Before the first iPhone release set the Apple team in Xcode (Runner → Signing &
 Capabilities).
+
+## 4. New games without a store release
+
+A new game (or a new build of one) doesn't need a store update. Once the studio has built and shipped it, open the
+game's page in AdForge and click **Publish to Game Hub** (**Publish update** for a newer build). Every hub lists it
+the next time it opens, downloads it the first time it is played, and checks it against the SHA-256 AdForge lists.
+**Take out** removes it from the list. Only changes to the hub app itself need a store release.

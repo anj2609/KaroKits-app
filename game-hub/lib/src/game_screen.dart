@@ -465,12 +465,13 @@ class GameIcon extends StatelessWidget {
         boxShadow: [BoxShadow(color: game.color.withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))],
       ),
       clipBehavior: Clip.antiAlias,
-      child: game.icon == null
+      child: game.iconImage == null
           ? Center(
               child: Text(game.title.characters.first,
                   style: TextStyle(color: Colors.white, fontSize: size * 0.45, fontWeight: FontWeight.w800)))
-          : Image.asset(game.icon!,
-              fit: BoxFit.cover, cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round()),
+          : Image(
+              image: ResizeImage(game.iconImage!, width: (size * MediaQuery.devicePixelRatioOf(context)).round()),
+              fit: BoxFit.cover),
     );
   }
 }

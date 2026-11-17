@@ -10,11 +10,13 @@ import 'catalog.dart';
 import 'game_screen.dart';
 import 'installer.dart';
 import 'play_stats.dart';
+import 'remote_games.dart';
 
 /// The hub: a dark, art-forward store-style home with a floating glass tab bar.
 class HubScreen extends StatefulWidget {
   const HubScreen({super.key, required this.games, required this.stats, required this.bridgeJs});
 
+  /// The games bundled in the app; the ones published from AdForge are added to them (RemoteGames).
   final List<GameEntry> games;
   final PlayStats stats;
   final String bridgeJs;
@@ -23,18 +25,39 @@ class HubScreen extends StatefulWidget {
   State<HubScreen> createState() => _HubScreenState();
 }
 
-class _HubScreenState extends State<HubScreen> {
+class _HubScreenState extends State<HubScreen> with WidgetsBindingObserver {
   int _tab = 0;
   int _launches = 0;
+  late List<GameEntry> _games = RemoteGames.instance.merged(widget.games);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _prewarm();
+    _refreshGames();
   }
 
-  /// Unpack games in the background so the first tap opens instantly.
-  /// Sequential, so it never competes with a game the player just opened.
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshGames();
+  }
+
+  /// Games published from AdForge since the last check show up without a store release.
+  Future<void> _refreshGames() async {
+    if (await RemoteGames.instance.refresh() && mounted) {
+      setState(() => _games = RemoteGames.instance.merged(widget.games));
+    }
+  }
+
+  /// Unpack the bundled games in the background so the first tap opens instantly (published games are downloaded
+  /// when first opened). Sequential, so it never competes with a game the player just opened.
   Future<void> _prewarm() async {
     for (final g in widget.games) {
       try {
@@ -72,7 +95,7 @@ class _HubScreenState extends State<HubScreen> {
 
   void _openSearch() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _SearchPage(games: widget.games, onOpen: _open),
+      builder: (_) => _SearchPage(games: _games, onOpen: _open),
     ));
   }
 
@@ -89,14 +112,14 @@ class _HubScreenState extends State<HubScreen> {
             index: _tab,
             children: [
               _HomeTab(
-                games: widget.games,
+                games: _games,
                 stats: widget.stats,
                 onOpen: _open,
                 onSeeAll: () => setState(() => _tab = 1),
                 onProfile: () => setState(() => _tab = 2),
               ),
-              _GamesTab(games: widget.games, stats: widget.stats, onOpen: _open),
-              _LibraryTab(games: widget.games, stats: widget.stats, onOpen: _open),
+              _GamesTab(games: _games, stats: widget.stats, onOpen: _open),
+              _LibraryTab(games: _games, stats: widget.stats, onOpen: _open),
             ],
           ),
         ),
@@ -793,14 +816,14 @@ class _GameArt extends StatelessWidget {
             ),
           ),
         ),
-        if (game.icon != null)
+        if (game.iconImage != null)
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: 36, sigmaY: 36, tileMode: TileMode.decal),
             child: Opacity(
               opacity: 0.6,
               child: Transform.scale(
                 scale: 1.3,
-                child: Image.asset(game.icon!, fit: BoxFit.cover, cacheWidth: 160),
+                child: Image(image: ResizeImage(game.iconImage!, width: 160), fit: BoxFit.cover),
               ),
             ),
           ),
