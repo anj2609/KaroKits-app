@@ -1,0 +1,10 @@
+{
+  "seed": 1,
+  "session_seconds": 60,
+  "volume": {
+    "value": 0.8,
+    "min": 0,
+    "max": 1,
+    "step": 0.05
+  }
+}

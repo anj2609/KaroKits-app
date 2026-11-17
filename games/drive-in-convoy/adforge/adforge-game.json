@@ -1,0 +1,11 @@
+{
+  "name": "Drive-In Convoy",
+  "engine": "phaser",
+  "themes": ["cinema", "retro", "night"],
+  "sprites": [
+    {"key": "car", "label": "Car", "group": "Pieces", "file": "sprites/car.png", "asset_type": "car"},
+    {"key": "popcorn", "label": "Popcorn tub", "group": "Collectibles", "file": "sprites/popcorn.png", "asset_type": "popcorn"},
+    {"key": "coin", "label": "Coin", "group": "Collectibles", "file": "sprites/coin.png", "asset_type": "coin"},
+    {"key": "poster", "label": "Film poster", "group": "Screen", "file": "sprites/poster.png", "asset_type": "poster"}
+  ]
+}

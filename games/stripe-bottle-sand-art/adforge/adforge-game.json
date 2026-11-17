@@ -1,0 +1,39 @@
+{
+  "name": "Stripe Bottle Sand Art",
+  "engine": "phaser",
+  "themes": [
+    "beach",
+    "summer",
+    "craft"
+  ],
+  "sprites": [
+    {
+      "key": "drink_bottle",
+      "label": "Souvenir bottle",
+      "group": "Pieces",
+      "file": "sprites/drink_bottle.png",
+      "asset_type": "drink_bottle"
+    },
+    {
+      "key": "gift_box",
+      "label": "Gift box",
+      "group": "Rewards",
+      "file": "sprites/gift_box.png",
+      "asset_type": "gift_box"
+    },
+    {
+      "key": "coin",
+      "label": "Coin",
+      "group": "Rewards",
+      "file": "sprites/coin.png",
+      "asset_type": "coin"
+    },
+    {
+      "key": "sign_plate",
+      "label": "Stall sign",
+      "group": "Signs",
+      "file": "sprites/sign_plate.png",
+      "asset_type": "sign_plate"
+    }
+  ]
+}

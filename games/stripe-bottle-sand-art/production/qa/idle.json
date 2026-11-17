@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "idle_score": 0,
+  "bot_score": 2025,
+  "bar_10pct": 202.5,
+  "level_won": false,
+  "lost": false,
+  "ended_after_s": null,
+  "idle_seconds": 112.5,
+  "session_seconds": 75,
+  "session_from": "data/config.json session_seconds"
+}

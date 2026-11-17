@@ -107,6 +107,30 @@
       "port": 47809,
       "orientation": "portrait",
       "color": "#FFD23F"
+    },
+    {
+      "id": "drive-in-convoy",
+      "title": "Drive-In Convoy",
+      "description": "Tap cars out of a packed night drive-in lot and line up same-colour cars to leave as combo convoys.",
+      "version": "67a89e28e72104ed",
+      "archive": "assets/games/drive-in-convoy.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/drive-in-convoy.png",
+      "port": 47810,
+      "orientation": "portrait",
+      "color": "#C6FF3D"
+    },
+    {
+      "id": "stripe-bottle-sand-art",
+      "title": "Stripe Bottle Sand Art",
+      "description": "Pour coloured sand into souvenir bottles in the stripe order shown on each label.",
+      "version": "9a5d45873f886341",
+      "archive": "assets/games/stripe-bottle-sand-art.zip",
+      "entry": "index.html",
+      "icon": "assets/games/icons/stripe-bottle-sand-art.png",
+      "port": 47811,
+      "orientation": "portrait",
+      "color": "#1F5FA8"
     }
   ]
 }
