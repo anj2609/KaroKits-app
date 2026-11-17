@@ -37,9 +37,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   GameEntry get game => widget.game;
 
-  /// An iPhone has no Back button, so the hub shows its own Back above every game (see build).
-  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
-
   @override
   void initState() {
     super.initState();
@@ -49,14 +46,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       'portrait' => [DeviceOrientation.portraitUp],
       _ => <DeviceOrientation>[],
     });
-    // Not immersive: the status bar and the navigation buttons stay visible and the game sits between
-    // them (see the SafeArea in build), so they can never slide over a game's buttons or score.
-    // On iPhone the status bar gives way to the hub's own bar with Back (the strip beside the camera).
-    if (_ios) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom]);
-    } else {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
+    // Not immersive: the navigation buttons stay visible and the game sits above them (see the SafeArea in
+    // build), so they can never slide over a game's buttons or score. The status bar gives way to the hub's
+    // own bar with Back (the strip beside the camera), on Android and iPhone alike.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom]);
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     _start();
   }
@@ -243,8 +236,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // iPhone: a bar at least 44 pt tall above the game for the hub's Back (the camera strip on newer phones).
-    final hubBar = _ios ? math.max(MediaQuery.viewPaddingOf(context).top, 44.0) : 0.0;
+    // A bar at least 44 pt tall above the game for the hub's Back (the camera strip on newer phones).
+    final hubBar = math.max(MediaQuery.viewPaddingOf(context).top, 44.0);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -258,10 +251,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             if (_controller != null)
               Padding(
                 padding: EdgeInsets.only(top: hubBar),
-                child: SafeArea(top: !_ios, child: WebViewWidget(controller: _controller!)),
+                child: SafeArea(top: false, child: WebViewWidget(controller: _controller!)),
               ),
-            // The hub's Back, the same for every game: Android has its Back button, an iPhone has this.
-            if (_ios && _phase == _Phase.ready)
+            // The hub's Back, the same for every game and on every phone (Android's own Back works too).
+            if (_phase == _Phase.ready)
               Positioned(
                 top: 0,
                 left: 0,
@@ -288,7 +281,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 }
 
-/// The hub's Back above a game on iPhone: asks "Leave (game title)?" like Android's Back on a game's home screen.
+/// The hub's Back above a game: asks "Leave (game title)?" like Android's Back on a game's home screen.
 class _HubBackButton extends StatelessWidget {
   const _HubBackButton({required this.onTap});
 
