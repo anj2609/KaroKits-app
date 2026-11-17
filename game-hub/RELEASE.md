@@ -39,5 +39,6 @@ ADFORGE_URL=https://ads.example.com tool/build_release.sh ios
 Without `ADFORGE_URL` a build points at a development address no phone can reach, and the games show no ads.
 Raise `version:` in `pubspec.yaml` (and `hubVersion` in `lib/src/analytics.dart`) for every store update.
 
-Before the first release also pick the app's permanent ID (now `com.gamehub.game_hub` on Android,
-`com.gamehub.gameHub` on iPhone) and set the Apple team in Xcode (Runner → Signing & Capabilities).
+The app's permanent IDs are `com.gamehub.game_hub` (Play Store) and `com.gamehub.gameHub` (App Store); once
+released they can never change. Before the first iPhone release set the Apple team in Xcode (Runner → Signing &
+Capabilities).
