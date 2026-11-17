@@ -407,8 +407,7 @@ class _HeroPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(game.title,
                     textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2, // names are never cut off: a long one wraps
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 32,
@@ -472,8 +471,7 @@ class _BannerCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(game.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2, // names are never cut off: a long one wraps
                             style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 2),
                         Text(game.description,
@@ -518,7 +516,8 @@ class _GamesTab extends StatelessWidget {
               maxCrossAxisExtent: 220,
               mainAxisSpacing: 22,
               crossAxisSpacing: 16,
-              childAspectRatio: 0.78,
+              // tall enough for the full-size icon and a name on two lines, so every icon is the same size
+              childAspectRatio: 0.68,
             ),
             itemCount: games.length,
             itemBuilder: (_, i) {
@@ -539,8 +538,7 @@ class _GamesTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(g.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2, // names are never cut off: a long one wraps
                         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(stats.plays(g.id) == 0 ? 'New' : 'Played ${stats.plays(g.id)}×',
@@ -910,8 +908,7 @@ class _GameRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(game.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2, // names are never cut off: a long one wraps
                       style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 3),
                   Text(subtitle ?? game.description,
