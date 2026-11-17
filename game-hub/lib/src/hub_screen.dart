@@ -112,6 +112,24 @@ class _HubScreenState extends State<HubScreen> {
 
 // ───────────────────────────────── Home ─────────────────────────────────
 
+/// iPhone's bounce, but only at the bottom: pulling down past the top would show the black page above the
+/// hero art. Android already stops at the top.
+class _NoTopBounce extends BouncingScrollPhysics {
+  const _NoTopBounce({super.parent});
+
+  @override
+  _NoTopBounce applyTo(ScrollPhysics? ancestor) => _NoTopBounce(parent: buildParent(ancestor));
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) {
+    if (value < position.pixels && position.pixels <= position.minScrollExtent) return value - position.pixels;
+    if (value < position.minScrollExtent && position.minScrollExtent < position.pixels) {
+      return value - position.minScrollExtent;
+    }
+    return super.applyBoundaryConditions(position, value);
+  }
+}
+
 class _HomeTab extends StatelessWidget {
   const _HomeTab({
     required this.games,
@@ -135,6 +153,7 @@ class _HomeTab extends StatelessWidget {
     final loved = fresh.isNotEmpty ? fresh : games.reversed.take(5).toList();
 
     return CustomScrollView(
+      physics: const _NoTopBounce(),
       slivers: [
         SliverToBoxAdapter(
           child: _FeaturedCarousel(
@@ -466,6 +485,7 @@ class _GamesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     return CustomScrollView(
+      physics: const _NoTopBounce(),
       slivers: [
         _PageTitle('Games', subtitle: '${games.length} games, all playable offline'),
         SliverPadding(
@@ -530,6 +550,7 @@ class _LibraryTab extends StatelessWidget {
     final totalPlays = games.fold<int>(0, (sum, g) => sum + stats.plays(g.id));
 
     return CustomScrollView(
+      physics: const _NoTopBounce(),
       slivers: [
         const _PageTitle('Library'),
         SliverPadding(
