@@ -36,6 +36,15 @@ class _HubScreenState extends State<HubScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _prewarm();
     _refreshGames();
+    // Debugging on a device: `--dart-define=AUTO_OPEN=<game id>` opens that game at start, no tap needed.
+    const autoOpen = String.fromEnvironment('AUTO_OPEN');
+    if (autoOpen.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final g in _games) {
+          if (g.id == autoOpen) return unawaited(_open(g));
+        }
+      });
+    }
   }
 
   @override

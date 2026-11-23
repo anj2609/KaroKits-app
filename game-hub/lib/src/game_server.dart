@@ -2,7 +2,55 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+
+/// `--dart-define=WEB_TRACE=true` logs each game's page, console and file requests (to debug a game on a device).
+const webTrace = bool.fromEnvironment('WEB_TRACE');
+
+/// With WEB_TRACE: page errors go to the console (which is traced), and a heartbeat shows when a page dies.
+const _traceJs = '''
+(function () {
+  addEventListener('error', function (e) { console.error('[onerror] ' + e.message + ' @' + e.filename + ':' + e.lineno); });
+  addEventListener('unhandledrejection', function (e) { console.error('[rejection] ' + (e.reason && (e.reason.stack || e.reason))); });
+  var start = Date.now(), beats = 0;
+  var timer = setInterval(function () { console.log('[trace] alive ' + Math.round((Date.now() - start) / 1000) + 's'); if (++beats >= 12) clearInterval(timer); }, 1000);
+})();
+''';
+
+/// iOS 27 kills a game's page (black screen) when it takes too much graphics memory at once. Phaser sets up its
+/// full-screen pre/post effect buffers at start (five of 23 MB for an 1800x3200 game), so on iOS the hub turns them
+/// off for Phaser games. No game uses those effects; WebGL and full resolution stay. Phaser assigns window.Phaser,
+/// so its Game is wrapped as it arrives, before the game creates one.
+const _iosPhaserJs = '''
+(function () {
+  var real;
+  Object.defineProperty(window, 'Phaser', { configurable: true, get: function () { return real; }, set: function (v) {
+    real = v;
+    if (!v || typeof v.Game !== 'function' || v.Game.__hubWrapped) return;
+    var Game = v.Game;
+    var Wrapped = function (config) {
+      config = Object.assign({}, config, { disablePreFX: true, disablePostFX: true });
+      config.render = Object.assign({}, config.render, { disablePreFX: true, disablePostFX: true });
+      return new Game(config);
+    };
+    Wrapped.prototype = Game.prototype;
+    Wrapped.__hubWrapped = true;
+    v.Game = Wrapped;
+  } });
+})();
+''';
+
+/// A trace line, also appended to tmp/web-trace.log in the app's container, since a release build's
+/// output never reaches the Mac (`xcrun devicectl device copy from ... --source tmp/web-trace.log`).
+void webLog(String line) {
+  if (!webTrace) return;
+  debugPrint(line);
+  try {
+    File('${Directory.systemTemp.path}/web-trace.log')
+        .writeAsStringSync('${DateTime.now().toIso8601String()} $line\n', mode: FileMode.append);
+  } catch (_) {}
+}
 
 /// A minimal static file server bound to 127.0.0.1 that serves one game.
 ///
@@ -65,10 +113,11 @@ class GameServer {
       final path = req.uri.path;
       if (path == bridgeScriptPath) {
         res.headers.contentType = ContentType('application', 'javascript', charset: 'utf-8');
-        return _send(req, utf8.encode(_bridgeJs));
+        return _send(req, utf8.encode((Platform.isIOS ? _iosPhaserJs : '') + (webTrace ? _traceJs : '') + _bridgeJs));
       }
 
       final file = _resolve(path);
+      if (webTrace) webLog('[web] GET $path -> ${file == null ? 404 : 200}');
       if (file == null) return _status(res, HttpStatus.notFound);
 
       final ext = p.extension(file.path).toLowerCase();

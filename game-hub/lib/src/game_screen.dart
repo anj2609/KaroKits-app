@@ -79,6 +79,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       setState(() => _phase = _Phase.loading);
       await controller.loadRequest(_server!.origin.replace(path: '/${game.entry}'));
     } catch (e) {
+      if (webTrace) webLog('[web] start failed: $e');
       if (mounted) {
         setState(() {
           _phase = _Phase.failed;
@@ -103,10 +104,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ..addJavaScriptChannel('GameHubChannel', onMessageReceived: _onGameMessage)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (p) => mounted ? setState(() => _progress = p) : null,
-        onPageFinished: (_) {
+        onPageStarted: (url) => webTrace ? webLog('[web] page started $url') : null,
+        onPageFinished: (url) {
+          if (webTrace) webLog('[web] page finished $url');
           if (mounted && _phase == _Phase.loading) setState(() => _phase = _Phase.ready);
         },
         onWebResourceError: (err) {
+          if (webTrace) webLog('[web] error ${err.errorCode} ${err.description} main=${err.isForMainFrame} ${err.url}');
           // Only a failed main page is fatal; games often probe optional
           // network endpoints (telemetry, remote art) that are expected to fail.
           if (err.isForMainFrame == true && mounted && _phase != _Phase.ready) {
@@ -126,6 +130,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               : NavigationDecision.prevent;
         },
       ));
+
+    if (webTrace) controller.setOnConsoleMessage((m) => webLog('[web] console ${m.level.name}: ${m.message}'));
 
     final platform = controller.platform;
     if (platform is AndroidWebViewController) {
